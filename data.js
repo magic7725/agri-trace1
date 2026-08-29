@@ -401,6 +401,7 @@ function loadSavedDb() {
     if (!saved) return;
     if (Array.isArray(saved.products)) PRODUCTS.splice(0, PRODUCTS.length, ...saved.products);
     if (Array.isArray(saved.news)) NEWS.splice(0, NEWS.length, ...saved.news);
+    if (Array.isArray(saved.knowledge)) KNOWLEDGE.splice(0, KNOWLEDGE.length, ...saved.knowledge);
     if (saved.images && typeof saved.images === "object") {
       Object.keys(saved.images).forEach(k => { PRODUCT_IMAGES[k] = saved.images[k]; });
     }
@@ -416,7 +417,7 @@ function getSavedStats() {
 }
 
 function saveDb() {
-  localStorage.setItem(DB_KEY, JSON.stringify({ products: PRODUCTS, news: NEWS, stats: STATS, images: PRODUCT_IMAGES }));
+  localStorage.setItem(DB_KEY, JSON.stringify({ products: PRODUCTS, news: NEWS, stats: STATS, images: PRODUCT_IMAGES, knowledge: KNOWLEDGE }));
 }
 
 function resetDb() {
@@ -582,6 +583,133 @@ function getAllCategories() {
 
 function getAllDemoCodes() {
   return PRODUCTS.flatMap(p => p.traceCodes);
+}
+
+/* =========================================================
+   新品辅助：品类 → 溯源流程类型 / 样式
+   后台新增产品时据此自动生成可用的溯源流程与图标
+   ========================================================= */
+const JOURNEY_TYPE_MAP = {
+  粮油: "plant", 杂粮: "plant", 蔬菜: "plant", 水果: "plant",
+  禽蛋: "breed", 肉类: "breed", 水产: "aqua", 菌菇: "fungus",
+  茶饮: "tea", 蜂产品: "honey", 坚果: "nut", 乳品: "dairy",
+};
+
+const CATEGORY_STYLE = {
+  粮油: { emoji: "🌾", color: "#f6e8d5" },
+  杂粮: { emoji: "🌾", color: "#fdf3d8" },
+  蔬菜: { emoji: "🥦", color: "#e2f2e0" },
+  水果: { emoji: "🍎", color: "#fde2e2" },
+  禽蛋: { emoji: "🥚", color: "#fdf3e0" },
+  肉类: { emoji: "🥩", color: "#fbe0dc" },
+  水产: { emoji: "🦀", color: "#fde9d8" },
+  菌菇: { emoji: "🍄", color: "#f0e6d2" },
+  茶饮: { emoji: "🍵", color: "#e4f2e4" },
+  蜂产品: { emoji: "🍯", color: "#fbf0d0" },
+  坚果: { emoji: "🌰", color: "#eee2d0" },
+  乳品: { emoji: "🥛", color: "#e8f0fc" },
+};
+
+/** 生成全局唯一溯源码：NY + 年份 + 4 位序号，自动避开已占用编码 */
+function ensureUniqueTraceCode() {
+  const year = new Date().getFullYear();
+  let seq = 1;
+  while (true) {
+    const code = "NY" + year + String(seq).padStart(4, "0");
+    if (!PRODUCTS.some(p => p.traceCodes.includes(code))) return code;
+    seq++;
+  }
+}
+
+/** 新增产品时生成完整可用的默认字段（溯源码 + 溯源流程 + 样式），供后台新增复用 */
+function buildProductDefaults(data, traceCode) {
+  const cat = data.category || "其他";
+  const style = CATEGORY_STYLE[cat] || { emoji: "🥬", color: "#e8f5e9" };
+  return {
+    emoji: style.emoji,
+    color: style.color,
+    features: [],
+    traceCodes: [traceCode || ensureUniqueTraceCode()],
+    journey: makeJourney(data.name || "新农产品", data.origin || "产地待定", data.brand || "农品直供", JOURNEY_TYPE_MAP[cat] || "plant"),
+  };
+}
+
+/* =========================================================
+   扫码日志（localStorage）
+   记录每次有效扫码，用于"今日扫码"真实计数与个人扫码历史
+   ========================================================= */
+const SCAN_LOG_KEY = "agri_scan_log";
+
+function todayKey() {
+  const d = new Date();
+  const p = n => (n < 10 ? "0" + n : "" + n);
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+}
+
+function getScanLog() {
+  try {
+    const log = JSON.parse(localStorage.getItem(SCAN_LOG_KEY) || "null");
+    if (log && typeof log === "object" && Array.isArray(log.scans)) return log;
+  } catch (e) {}
+  return { date: todayKey(), scans: [] };
+}
+
+function saveScanLog(log) {
+  // 只保留最近 200 条，避免无限增长
+  if (log.scans.length > 200) log.scans = log.scans.slice(0, 200);
+  localStorage.setItem(SCAN_LOG_KEY, JSON.stringify(log));
+}
+
+/** 记录一次有效扫码（命中正品），并绑定到当前用户 */
+function logScan(code, name) {
+  const log = getScanLog();
+  if (log.date !== todayKey()) { log.date = todayKey(); log.scans = []; }
+  const cur = typeof getCurrentUser === "function" ? (getCurrentUser() || {}) : {};
+  log.scans.unshift({ date: log.date, user: cur.username || "unknown", code, name, time: new Date().toLocaleString() });
+  saveScanLog(log);
+}
+
+/** 今日真实扫码次数（跨天自动归零） */
+function getRealTodayScans() {
+  const log = getScanLog();
+  return log.date === todayKey() ? log.scans.length : 0;
+}
+
+/** 当前用户的历史扫码（按时间倒序） */
+function getMyScanHistory(username) {
+  const log = getScanLog();
+  return log.scans.filter(s => !username || s.user === username);
+}
+
+/** 清空扫码日志 */
+function clearScanLog() {
+  localStorage.removeItem(SCAN_LOG_KEY);
+}
+
+/** 展示用"今日扫码"：模拟基数 + 今日真实扫码 */
+function getTodayScansDisplay() {
+  return (STATS.todayScans || 0) + getRealTodayScans();
+}
+
+/* =========================================================
+   仪表盘数据：品类分布（柱状图）
+   把"在库产品总数"按固定权重摊到 6 大品类，其余归入"其他"
+   ========================================================= */
+const DASH_CAT_WEIGHTS = {
+  粮油: 0.14, 蔬菜: 0.14, 水果: 0.13, 杂粮: 0.10, 茶饮: 0.09, 禽蛋: 0.08,
+};
+const DASH_CAT_OTHER_WEIGHT = 0.32; // 肉类/乳品/水产/坚果/菌菇/蜂产品 合计
+
+function getCategoryDistribution() {
+  const total = STATS.totalProducts || 0;
+  const arr = Object.entries(DASH_CAT_WEIGHTS).map(([cat, w]) => ({
+    cat, count: Math.round(total * w),
+  }));
+  arr.push({ cat: "其他", count: Math.round(total * DASH_CAT_OTHER_WEIGHT) });
+  // 四舍五入误差兜底：让分布总和与在库总数一致
+  const sum = arr.reduce((a, b) => a + b.count, 0);
+  if (sum !== total) arr[arr.length - 1].count += total - sum;
+  return arr;
 }
 
 /* =========================================================

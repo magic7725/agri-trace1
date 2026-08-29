@@ -14,10 +14,14 @@ function renderAdmin() {
       <button class="tab-btn active" data-tab="products">产品管理</button>
       <button class="tab-btn" data-tab="news">新闻管理</button>
       <button class="tab-btn" data-tab="stats">统计管理</button>
+      <button class="tab-btn" data-tab="users">用户管理</button>
+      <button class="tab-btn" data-tab="knowledge">百科管理</button>
     </div>
     <div class="admin-panel" id="adminProducts"></div>
     <div class="admin-panel hidden" id="adminNews"></div>
     <div class="admin-panel hidden" id="adminStats"></div>
+    <div class="admin-panel hidden" id="adminUsers"></div>
+    <div class="admin-panel hidden" id="adminKnowledge"></div>
     <div class="admin-bar">
       <button class="btn btn-outline" id="adminResetBtn">恢复默认数据</button>
       <span class="muted small">数据保存在本机浏览器，修改后刷新页面不会丢失。</span>
@@ -29,15 +33,17 @@ function renderAdmin() {
       $$("#adminContent .admin-tabs .tab-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       const tab = btn.dataset.tab;
-      $("#adminProducts").classList.toggle("hidden", tab !== "products");
-      $("#adminNews").classList.toggle("hidden", tab !== "news");
-      $("#adminStats").classList.toggle("hidden", tab !== "stats");
+      ["products", "news", "stats", "users", "knowledge"].forEach(t => {
+        $("#admin" + t[0].toUpperCase() + t.slice(1)).classList.toggle("hidden", tab !== t);
+      });
     });
   });
 
   renderAdminProducts();
   renderAdminNews();
   renderAdminStats();
+  renderAdminUsers();
+  renderAdminKnowledge();
 
   $("#adminResetBtn").addEventListener("click", () => {
     if (confirm("确定恢复默认数据吗？当前后台的全部修改将丢失。")) {
@@ -91,6 +97,8 @@ function renderAdminProducts() {
 
 function openProductEditor(id) {
   const p = id ? getProductById(id) : null;
+  // 展示溯源码：编辑=现有码，新建=预生成一个（保存时才真正占用）
+  const previewCode = p ? (p.traceCodes[0] || "—") : ensureUniqueTraceCode();
   $("#modalBody").innerHTML = `
     <button class="modal-close" id="modalClose">✕</button>
     <h2 style="margin-bottom:14px">${p ? "编辑产品" : "新增产品"}</h2>
@@ -100,8 +108,9 @@ function openProductEditor(id) {
       <label>产地 <input id="aeOrigin" value="${p ? esc(p.origin) : ""}"></label>
       <label>品牌 <input id="aeBrand" value="${p ? esc(p.brand) : ""}"></label>
       <label>价格 <input id="aePrice" value="${p ? esc(p.price) : ""}"></label>
+      <label>溯源码 <input id="aeCode" value="${esc(previewCode)}" readonly title="新增时自动生成"></label>
       <label class="full">描述 <textarea id="aeDesc" rows="3">${p ? esc(p.desc) : ""}</textarea></label>
-      <label class="full">认证（用顿号分隔） <input id="aeCerts" value="${p ? esc(p.certs.join("、")) : ""}"></label>
+      <label class="full">认证（用顿号分隔） <input id="aeCerts" value="${p ? esc((p.certs || []).join("、")) : ""}"></label>
       <label class="full">图片地址（可选，英文逗号分隔多个） <input id="aeImg" value="${p ? esc((PRODUCT_IMAGES[p.id] || []).slice(1).join(",")) : ""}"></label>
     </div>
     <div style="margin-top:16px;display:flex;gap:10px">
@@ -130,7 +139,8 @@ function openProductEditor(id) {
       pid = p.id;
     } else {
       pid = "p" + Date.now();
-      PRODUCTS.push({ id: pid, emoji: "🥬", color: "#e8f5e9", features: [], traceCodes: [], journey: [], ...data });
+      // 自动补齐溯源码与完整溯源流程，保证扫码 / 追踪立即可用
+      PRODUCTS.push({ id: pid, ...buildProductDefaults(data, $("#aeCode").value.trim()), ...data });
     }
     const imgStr = ($("#aeImg").value || "").trim();
     const urls = imgStr.split(/[,，]/).map(s => s.trim()).filter(Boolean);
@@ -255,6 +265,154 @@ function renderAdminStats() {
     renderOverview();
     if ($("#page-stats") && $("#page-stats").classList.contains("active")) renderStats();
     alert("统计数据已保存");
+  });
+}
+
+/* ---------- 用户管理 ---------- */
+function renderAdminUsers() {
+  const el = $("#adminUsers");
+  const users = getUsers();
+  const me = currentUser.username;
+  el.innerHTML = `
+    <div class="admin-toolbar">
+      <span class="muted small">共 ${users.length} 个账号（角色修改后，对方下次登录生效）</span>
+    </div>
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead><tr><th>用户名</th><th>昵称</th><th>角色</th><th>操作</th></tr></thead>
+        <tbody>
+          ${users.map(u => `
+            <tr>
+              <td>${esc(u.username)}${u.username === me ? ' <span class="badge green">我</span>' : ""}</td>
+              <td>${esc(u.nickname || "")}</td>
+              <td>${esc(u.role || "普通用户")}</td>
+              <td class="admin-ops">
+                ${u.username === me
+                  ? '<span class="muted small">不可对自己操作</span>'
+                  : `
+                    ${u.role === "管理员"
+                      ? `<button data-user-role="${esc(u.username)}" data-role="普通用户">设为普通用户</button>`
+                      : `<button data-user-role="${esc(u.username)}" data-role="管理员">设为管理员</button>`}
+                    <button data-user-reset="${esc(u.username)}">重置密码</button>
+                    <button data-user-del="${esc(u.username)}" class="danger">删除</button>`
+                }
+              </td>
+            </tr>`).join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+
+  $$("#adminUsers [data-user-role]").forEach(b =>
+    b.addEventListener("click", () => {
+      const users = getUsers();
+      const u = users.find(x => x.username === b.dataset.userRole);
+      if (!u || u.username === me) return;
+      u.role = b.dataset.role;
+      saveUsers(users);
+      renderAdminUsers();
+    }));
+
+  $$("#adminUsers [data-user-reset]").forEach(b =>
+    b.addEventListener("click", () => {
+      const users = getUsers();
+      const u = users.find(x => x.username === b.dataset.userReset);
+      if (!u || u.username === me) return;
+      if (!confirm(`将 ${u.username} 的密码重置为 123456？`)) return;
+      u.password = "123456";
+      saveUsers(users);
+      renderAdminUsers();
+    }));
+
+  $$("#adminUsers [data-user-del]").forEach(b =>
+    b.addEventListener("click", () => {
+      const users = getUsers();
+      const u = users.find(x => x.username === b.dataset.userDel);
+      if (!u || u.username === me) return;
+      if (!confirm(`确认删除账号 ${u.username}？该操作不可恢复。`)) return;
+      saveUsers(users.filter(x => x.username !== u.username));
+      renderAdminUsers();
+    }));
+}
+
+/* ---------- 百科管理 ---------- */
+function renderAdminKnowledge() {
+  const el = $("#adminKnowledge");
+  el.innerHTML = `
+    <div class="admin-toolbar">
+      <button class="btn btn-primary" id="adminAddKnowledge">新增百科</button>
+      <span class="muted small">共 ${KNOWLEDGE.length} 篇</span>
+    </div>
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead><tr><th>标题</th><th>分类</th><th>操作</th></tr></thead>
+        <tbody>
+          ${KNOWLEDGE.map(k => `<tr>
+            <td>${esc(k.icon || "")} ${esc(k.title)}</td>
+            <td>${esc(k.category)}</td>
+            <td class="admin-ops">
+              <button data-edit-knowledge="${esc(k.id)}">编辑</button>
+              <button data-del-knowledge="${esc(k.id)}" class="danger">删除</button>
+            </td>
+          </tr>`).join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+
+  $("#adminAddKnowledge").addEventListener("click", () => openKnowledgeEditor(null));
+  $$("#adminKnowledge [data-edit-knowledge]").forEach(b =>
+    b.addEventListener("click", () => openKnowledgeEditor(b.dataset.editKnowledge)));
+  $$("#adminKnowledge [data-del-knowledge]").forEach(b =>
+    b.addEventListener("click", () => {
+      if (!confirm("确认删除这篇百科？")) return;
+      const i = KNOWLEDGE.findIndex(k => k.id === b.dataset.delKnowledge);
+      if (i >= 0) KNOWLEDGE.splice(i, 1);
+      saveDb();
+      renderAdminKnowledge();
+      renderKnowledge();
+    }));
+}
+
+function openKnowledgeEditor(id) {
+  const k = id ? KNOWLEDGE.find(x => x.id === id) : null;
+  $("#modalBody").innerHTML = `
+    <button class="modal-close" id="modalClose">✕</button>
+    <h2 style="margin-bottom:14px">${k ? "编辑百科" : "新增百科"}</h2>
+    <div class="admin-form">
+      <label>标题 <input id="akTitle" value="${k ? esc(k.title) : ""}"></label>
+      <label>分类 <input id="akCategory" value="${k ? esc(k.category) : ""}"></label>
+      <label>图标（emoji） <input id="akIcon" value="${k ? esc(k.icon || "") : ""}"></label>
+      <label class="full">摘要 <input id="akSummary" value="${k ? esc(k.summary) : ""}"></label>
+      <label class="full">正文（支持段落，空行分隔；"- " 开头为列表项） <textarea id="akContent" rows="8">${k ? esc(k.content) : ""}</textarea></label>
+    </div>
+    <div style="margin-top:16px;display:flex;gap:10px">
+      <button class="btn btn-primary" id="akSave">保存</button>
+      <button class="btn btn-outline" id="akCancel">取消</button>
+    </div>
+  `;
+  $("#modalMask").classList.remove("hidden");
+  $("#modalClose").addEventListener("click", closeModal);
+  $("#akCancel").addEventListener("click", closeModal);
+  $("#akSave").addEventListener("click", () => {
+    const title = $("#akTitle").value.trim();
+    if (!title) { alert("标题不能为空"); return; }
+    const data = {
+      title,
+      category: $("#akCategory").value.trim() || "其他",
+      icon: $("#akIcon").value.trim() || "📄",
+      summary: $("#akSummary").value.trim(),
+      content: $("#akContent").value.trim(),
+    };
+    if (k) {
+      Object.assign(k, data);
+    } else {
+      KNOWLEDGE.unshift({ id: "k" + Date.now(), ...data });
+    }
+    saveDb();
+    closeModal();
+    renderAdminKnowledge();
+    renderKnowledge();
   });
 }
 
