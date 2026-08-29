@@ -352,11 +352,26 @@ function bindCoverImages(scope) {
 }
 
 function loadCover(img, srcs) {
-  let i = 0;
+  let i = 0;         // 当前图片来源索引
+  let tryCount = 0;  // 当前来源已尝试次数
+  const RETRY_TIMES = 2;   // 每个来源最多尝试次数
+  const RETRY_WAIT = 300;  // 重试间隔（毫秒）
+
   function next() {
     if (i >= srcs.length) { img.remove(); return; }
-    img.onerror = () => { i++; next(); };
-    img.src = srcs[i++];
+    img.onerror = () => {
+      tryCount++;
+      if (tryCount >= RETRY_TIMES) {
+        tryCount = 0;
+        i++;
+        next();
+      } else {
+        setTimeout(() => next(), RETRY_WAIT);
+      }
+    };
+    const url = srcs[i];
+    // 重试时追加时间戳强制重新请求，避免命中浏览器缓存的错误响应
+    img.src = tryCount > 0 ? url + (url.includes("?") ? "&" : "?") + "_t=" + Date.now() : url;
   }
   next();
 }
