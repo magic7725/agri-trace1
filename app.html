@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>农品鉴真溯源系统</title>
+  <link rel="stylesheet" href="/agri-trace/style.css" />
+  <!-- 图表库（统计板块使用） -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- 摄像头扫码库（扫码检索板块使用，失败时自动降级为手动输入） -->
+  <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/dist/html5-qrcode.min.js"></script>
+</head>
+<body class="app-body">
+  <div class="app">
+    <!-- ============ 侧边导航 ============ -->
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-logo">🌾</span>
+        <div>
+          <strong>农品鉴真</strong>
+          <small>溯源系统</small>
+        </div>
+      </div>
+
+      <nav class="nav" id="nav">
+        <a href="#" class="nav-item active" data-page="overview">📊<span>系统概览</span></a>
+        <a href="#" class="nav-item" data-page="products">🥬<span>农产品介绍</span></a>
+        <a href="#" class="nav-item" data-page="scan">📷<span>扫码检索</span></a>
+        <a href="#" class="nav-item" data-page="track">🛰<span>追踪监视</span></a>
+        <a href="#" class="nav-item" data-page="stats">📈<span>数据统计</span></a>
+        <a href="#" class="nav-item" data-page="news">📰<span>新闻公告</span></a>
+        <a href="#" class="nav-item" data-page="knowledge">🌿<span>农业百科</span></a>
+        <a href="#" class="nav-item" data-page="community">💬<span>用户交流</span></a>
+        <a href="#" class="nav-item" data-page="admin" id="navAdmin" style="display:none">⚙️<span>后台管理</span></a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-chip">
+          <span class="avatar" id="sideAvatar">👤</span>
+          <div>
+            <strong id="sideName">游客</strong>
+            <small id="sideRole">普通用户</small>
+          </div>
+        </div>
+        <button class="btn btn-ghost btn-block" id="logoutBtn">退出登录</button>
+      </div>
+    </aside>
+
+    <!-- ============ 主内容区 ============ -->
+    <div class="main">
+      <header class="topbar">
+        <h2 id="pageTitle">系统概览</h2>
+        <span class="topbar-date" id="topbarDate"></span>
+      </header>
+
+      <!-- ===== 系统概览 ===== -->
+      <section class="page active" id="page-overview">
+        <div class="card solar-strip" id="overviewSolar"></div>
+        <div class="stat-grid" id="overviewStats"></div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>快速入口</h3>
+            <div class="quick-actions" id="quickActions"></div>
+          </div>
+          <div class="card">
+            <h3>最新公告</h3>
+            <ul class="list" id="overviewNews"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 农产品介绍 ===== -->
+      <section class="page" id="page-products">
+        <div class="toolbar">
+          <div class="search-box">
+            <input type="text" id="productSearch" placeholder="搜索农产品名称 / 产地 / 类别..." />
+          </div>
+          <div class="filter-chips" id="categoryChips"></div>
+        </div>
+        <div class="product-grid" id="productGrid"></div>
+      </section>
+
+      <!-- ===== 扫码检索 ===== -->
+      <section class="page" id="page-scan">
+        <div class="card">
+          <h3>扫码溯源</h3>
+          <p class="muted">输入溯源防伪码，或调用摄像头扫描包装上的二维码，即可查询产品全链路信息。</p>
+          <div class="scan-row">
+            <input type="text" id="traceInput" class="scan-input" placeholder="请输入 12 位溯源防伪码" />
+            <button class="btn btn-primary" id="scanManualBtn">🔍 查询</button>
+            <button class="btn btn-outline" id="scanCameraBtn">摄像头扫码</button>
+          </div>
+          <div id="cameraBox" class="camera-box hidden">
+            <div id="qrReader"></div>
+            <button class="btn btn-outline" id="cameraCloseBtn">关闭摄像头</button>
+          </div>
+          <p class="muted small">演示溯源码（点击即可查询）：</p>
+          <div class="chips" id="demoCodes"></div>
+        </div>
+        <div id="scanResult"></div>
+      </section>
+
+      <!-- ===== 追踪监视 ===== -->
+      <section class="page" id="page-track">
+        <div class="card">
+          <h3>实时追踪监视</h3>
+          <p class="muted">选择在途批次，查看其当前位置、环境状态与流转轨迹。</p>
+          <div class="filter-chips" id="trackBatchChips"></div>
+        </div>
+        <div class="grid-2" id="trackDetail"></div>
+        <div class="card">
+          <h3>全流程轨迹</h3>
+          <div class="timeline" id="trackTimeline"></div>
+        </div>
+      </section>
+
+      <!-- ===== 数据统计 ===== -->
+      <section class="page" id="page-stats">
+        <div class="stat-grid" id="statsCards"></div>
+        <div class="grid-2">
+          <div class="card"><h3>各品类产品数量</h3><canvas id="chartCategory"></canvas></div>
+          <div class="card"><h3>扫码来源分布</h3><canvas id="chartSource"></canvas></div>
+        </div>
+        <div class="card"><h3>近 7 日扫码次数趋势</h3><canvas id="chartTrend"></canvas></div>
+        <div class="card">
+          <h3>认证类型统计</h3>
+          <div id="certStats"></div>
+        </div>
+      </section>
+
+      <!-- ===== 新闻公告 ===== -->
+      <section class="page" id="page-news">
+        <div class="filter-chips" id="newsCategoryChips"></div>
+        <div id="newsList"></div>
+      </section>
+
+      <!-- ===== 农业百科 ===== -->
+      <section class="page" id="page-knowledge">
+        <div class="card solar-card" id="solarCard"></div>
+        <div class="filter-chips" id="knowledgeChips"></div>
+        <div class="knowledge-grid" id="knowledgeGrid"></div>
+      </section>
+
+      <!-- ===== 用户交流 ===== -->
+      <section class="page" id="page-community">
+        <div class="card">
+          <h3>交流社区</h3>
+          <p class="muted">分享您的购买体验，或发起话题与其他用户交流。</p>
+          <div class="tabs" id="communityTabs">
+            <button class="tab-btn active" data-tab="board">留言板</button>
+            <button class="tab-btn" data-tab="topic">话题讨论</button>
+          </div>
+        </div>
+        <div class="card" id="postBox">
+          <textarea id="postInput" rows="3" placeholder="写下您的留言或话题..."></textarea>
+          <div class="post-actions">
+            <span class="muted small">将以 <b id="postAsName"></b> 的身份发布</span>
+            <button class="btn btn-primary" id="postSubmitBtn">发 布</button>
+          </div>
+        </div>
+        <div id="communityList"></div>
+      </section>
+
+      <!-- ===== 后台管理（仅管理员可见） ===== -->
+      <section class="page" id="page-admin">
+        <div id="adminContent"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- 产品详情弹窗 -->
+  <div class="modal-mask hidden" id="modalMask">
+    <div class="modal" id="modalBody"></div>
+  </div>
+
+  <script src="/agri-trace/data.js"></script>
+  <script src="/agri-trace/auth.js"></script>
+  <script src="/agri-trace/app.js"></script>
+  <script src="/agri-trace/admin.js"></script>
+  <script src="/agri-trace/bg.js"></script>
+</body>
+</html>
