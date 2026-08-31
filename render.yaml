@@ -1,0 +1,42 @@
+# =========================================================
+# Render 部署蓝图（render.yaml）
+#
+# 使用方式：
+#   1. 把本仓库推送到 GitHub
+#   2. 打开 https://dashboard.render.com  →  New  →  Blueprint
+#   3. 选择仓库 magic7725/agri-trace1，点击 Apply
+#   4. Render 会按本文件自动创建 Web Service 并部署
+#
+# 部署后访问：
+#   https://<你的服务名>.onrender.com/agri-trace1/index.html
+#   （服务名在下方 name 处设置，默认 agri-trace1）
+#
+# 持久化说明（重要）：
+#   - free（免费）套餐没有持久化磁盘：服务重启 / 重新部署后，
+#     agri.db 会回到种子数据（首次部署的内容）。适合演示。
+#   - 需要数据跨重启保留：把 plan 改为 starter（约 $7/月），
+#     取消下方 disk 段与环境变量 DB_PATH 的注释，再部署。
+# =========================================================
+services:
+  - type: web
+    name: agri-trace1
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /agri-trace1/index.html
+    # 关闭自动重新部署，避免每次 push 都重置免费实例的数据；
+    # 需要更新时在 Render 后台手动点 Deploy，或购买持久磁盘后改回 true
+    autoDeploy: false
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      # ---- 持久化磁盘（需 starter 及以上套餐）----
+      # 让数据库落在磁盘上，重新部署后数据不丢：
+      # - key: DB_PATH
+      #   value: /var/data/agri.db
+    # disk:
+    #   name: sqlite-data
+    #   mountPath: /var/data
+    #   sizeGB: 1

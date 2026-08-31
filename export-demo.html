@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>演示数据导出 · 农品鉴真</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: "Microsoft YaHei", Arial, sans-serif; background: #f8f6f0; color: #1f1f1f; padding: 34px 20px; }
+.wrap { max-width: 780px; margin: 0 auto; background: #fff; border: 1px solid #e8e5de; border-radius: 5px; padding: 26px; box-shadow: 0 2px 8px rgba(0,0,0,.04); }
+h1 { font-size: 19px; color: #1a4d2e; margin-bottom: 6px; }
+.sub { font-size: 13px; color: #6b6b6b; margin-bottom: 16px; line-height: 1.7; }
+.sub b { color: #a8843a; }
+.steps { background: #fbf8ef; border: 1px solid #e7dcc0; border-radius: 4px; padding: 12px 16px; font-size: 13px; color: #6b6b6b; line-height: 1.9; margin-bottom: 16px; }
+textarea { width: 100%; height: 300px; font-family: Consolas, Monaco, monospace; font-size: 12px; border: 1px solid #e8e5de; border-radius: 4px; padding: 10px; resize: vertical; background: #fbfaf6; }
+.btns { display: flex; gap: 10px; margin-top: 14px; }
+button { padding: 9px 22px; font-size: 14px; border-radius: 4px; cursor: pointer; border: 1px solid transparent; font-family: inherit; }
+#copy { background: #1a4d2e; color: #fff; }
+#copy:hover { background: #123b22; }
+#clear { background: #fff; color: #a8523f; border-color: #e3c3ba; }
+#msg { margin-top: 12px; font-size: 13px; color: #2f7a44; min-height: 20px; }
+.empty { margin-top: 10px; font-size: 13px; color: #a8523f; background: #f9efec; border: 1px solid #e3c3ba; border-radius: 4px; padding: 10px 14px; line-height: 1.8; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>演示数据导出 · 让本地与 GitHub 一致</h1>
+  <p class="sub">此页面读取<b>当前浏览器域名</b>（应打开 <b>http://localhost:3000/agri-trace1/export-demo.html</b>）里保存的演示修改数据。</p>
+  <div class="steps">
+    <b>操作步骤：</b><br/>
+    1. 确认当前地址栏是 <b>localhost:3000</b>（不是 GitHub）——因为你的修改存在这个域名下。<br/>
+    2. 下方文本框中会显示你后台改过的全部数据（JSON）。<br/>
+    3. 点「复制全部数据」，把内容粘贴发给我。<br/>
+    4. 我把它写进 <b>demo-5pages.html</b> 默认值后，你重新上传即可两边一致。
+  </div>
+  <textarea id="out" spellcheck="false" readonly></textarea>
+  <div id="msg"></div>
+  <div class="btns">
+    <button id="copy" type="button">复制全部数据</button>
+    <button id="clear" type="button">清空本机演示数据</button>
+  </div>
+  <noscript><div class="empty">此工具需要 JavaScript，请启用后再试。</div></noscript>
+</div>
+<script>
+(function () {
+  var KEY = "agri-demo-v1";
+  var out = document.getElementById("out");
+  var msg = document.getElementById("msg");
+  function load() {
+    var raw = localStorage.getItem(KEY);
+    if (!raw) {
+      out.value = "";
+      msg.innerHTML = "";
+      document.body.insertAdjacentHTML("beforeend",
+        '<div class="empty" style="max-width:780px;margin:14px auto 0">未检测到本地保存的修改数据（localStorage 为空）。<br/>说明当前你打开这个页面的浏览器/域名下没有后台改动，你用的是初始默认数据——这种情况下无需同步，本地和 GitHub 本来就一致。</div>');
+      return;
+    }
+    var pretty;
+    try { pretty = JSON.stringify(JSON.parse(raw), null, 2); } catch (e) { pretty = raw; }
+    out.value = pretty;
+  }
+  document.getElementById("copy").addEventListener("click", function () {
+    if (!out.value) { alert("没有可复制的数据：当前浏览器域名下没有保存任何修改。"); return; }
+    out.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    navigator.clipboard && navigator.clipboard.writeText(out.value).catch(function () {});
+    msg.textContent = "已复制 ✓  请粘贴到对话里发给我。";
+  });
+  document.getElementById("clear").addEventListener("click", function () {
+    if (!confirm("确定清空本机保存的演示修改数据？（恢复为初始默认）")) return;
+    localStorage.removeItem(KEY);
+    load();
+    msg.textContent = "已清空本机演示数据。";
+  });
+  load();
+})();
+</script>
+</body>
+</html>

@@ -339,20 +339,56 @@ const NEWS = [
 /* =========================================================
    统计数据（模拟）
    ========================================================= */
-const STATS = {
-  totalProducts: 128,
-  todayScans: 2356,
-  traceBatches: 3421,
-  certified: 96,
-  // 新增农业产业指标
-  baseCount: 86,          // 合作生产基地
-  farmerCount: 2360,      // 带动农户（户）
-  passRate: 99.7,         // 检测合格率 %
-  coldChainRate: 94,      // 冷链覆盖率 %
-  scanTrend: [1200, 1520, 1310, 1980, 2210, 2460, 2356],   // 近 7 日
-  scanSource: { 微信扫码: 45, 支付宝扫码: 28, 摄像头扫码: 17, 手动输入: 10 },
-  certDist: { 绿色食品: 35, 有机认证: 28, 地理标志: 18, 无抗认证: 12, 富硒认证: 7 },
-};
+/* 与后端 db.js 完全一致的每日模拟算法：
+   同一天内数值稳定、跨天自动变化，保证本地（后端）与 GitHub（纯静态）
+   两条渲染路径在同一天显示完全一致的统计数字。 */
+function seedFromDate(d) {
+  const s = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+  const x = Math.sin(s * 9301 + 49297) * 233280;
+  return x - Math.floor(x);
+}
+function simulatedDaily() {
+  const now = new Date();
+  const r = seedFromDate(now);
+  const trend = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(now);
+    d.setDate(now.getDate() - i);
+    trend.push(Math.round(1200 + seedFromDate(d) * 1500));
+  }
+  return {
+    totalProducts: 120 + Math.round(r * 10),
+    todayScans: 1800 + Math.round(r * 1600),
+    traceBatches: 3200 + Math.round(r * 400),
+    certified: 94 + Math.round(r * 5),
+    baseCount: 78 + Math.round(r * 12),      // 合作生产基地
+    farmerCount: 2100 + Math.round(r * 500), // 带动农户（户）
+    passRate: Math.round((99.0 + r * 1.2) * 10) / 10, // 检测合格率 %
+    coldChainRate: 90 + Math.round(r * 8),   // 冷链覆盖率 %
+    scanTrend: trend,                        // 近 7 日
+    scanSource: {
+      微信扫码: 40 + Math.round(r * 8),
+      支付宝扫码: 24 + Math.round(r * 8),
+      摄像头扫码: 14 + Math.round(r * 6),
+      手动输入: 8 + Math.round(r * 5),
+    },
+    certDist: {
+      绿色食品: 30 + Math.round(r * 10),
+      有机认证: 24 + Math.round(r * 8),
+      地理标志: 16 + Math.round(r * 6),
+      无抗认证: 10 + Math.round(r * 5),
+      富硒认证: 6 + Math.round(r * 4),
+    },
+  };
+}
+const STATS = simulatedDaily();
+/* 叠加真实产品认证分布：与后端 getCertDist() 同源（都从 PRODUCTS 统计），
+   使纯静态（GitHub）与本地后端显示的「认证分布」完全一致。 */
+(function () {
+  PRODUCTS.forEach(function (p) {
+    (p.certs || []).forEach(function (c) { STATS.certDist[c] = (STATS.certDist[c] || 0) + 1; });
+  });
+})();
 
 /* =========================================================
    数据统计：基于数据库真实记录计算（后端）

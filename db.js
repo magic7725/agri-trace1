@@ -9,7 +9,8 @@ const { DatabaseSync } = require("node:sqlite");
 const path = require("node:path");
 const crypto = require("node:crypto");
 
-const DB_FILE = path.join(__dirname, "agri.db");
+// 数据库文件路径：默认放在项目根目录；云端部署可用环境变量 DB_PATH 指向持久化磁盘
+const DB_FILE = process.env.DB_PATH || path.join(__dirname, "agri.db");
 const db = new DatabaseSync(DB_FILE);
 
 db.exec(`
