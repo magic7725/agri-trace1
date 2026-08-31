@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>农产品质量安全追溯管理系统 · 演示</title>
+<style>
+/* =========================================================
+   农产品质量安全追溯管理系统 - 政府级平面风格
+   主色 深绿 #1a4d2e · 点缀 金 #c9a84c · 米白 #f8f6f0
+   无渐变 / 无毛玻璃 / 无霓虹 · 细线 1px #e8e5de · 圆角 4-6px
+   ========================================================= */
+:root {
+  --green: #1a4d2e;
+  --green-dark: #123b22;
+  --gold: #c9a84c;
+  --gold-dark: #a8843a;
+  --bg: #f8f6f0;
+  --card: #ffffff;
+  --line: #e8e5de;
+  --text: #1f1f1f;
+  --text-sub: #6b6b6b;
+  --shadow: 0 2px 8px rgba(0,0,0,0.04);
+  --radius: 5px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", Arial, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, .serif { font-family: "SimSun", "Songti SC", "STSong", "Noto Serif SC", serif; }
+.seal, .kai { font-family: "KaiTi", "STKaiti", "楷体", serif; }
+
+a { color: var(--green); text-decoration: none; }
+ul { list-style: none; }
+
+/* ---------- 布局 ---------- */
+.layout { display: flex; min-height: 100vh; }
+
+/* ---------- 侧边栏（农田背景 + 深绿遮罩） ---------- */
+.sidebar {
+  position: relative;
+  width: 232px; flex-shrink: 0;
+  background: var(--green);
+  background-image: url("https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=600&q=60");
+  background-size: cover; background-position: center;
+  color: #fff; display: flex; flex-direction: column;
+  padding: 22px 14px 18px;
+}
+.sidebar::before { content: ""; position: absolute; inset: 0; background: rgba(18,59,34,0.9); }
+.sidebar > * { position: relative; z-index: 1; }
+.brand { display: flex; align-items: center; gap: 10px; padding: 6px 10px 20px; border-bottom: 1px solid rgba(255,255,255,0.14); margin-bottom: 14px; }
+.brand-mark { width: 40px; height: 40px; flex-shrink: 0; border: 1px solid var(--gold); border-radius: 5px; display: flex; align-items: center; justify-content: center; color: var(--gold); font-size: 20px; }
+.brand .t { font-family: "SimSun","Songti SC",serif; font-weight: 700; font-size: 16px; letter-spacing: 1px; }
+.brand .s { font-size: 11px; color: rgba(255,255,255,0.7); margin-top: 2px; }
+
+.menu { flex: 1; display: flex; flex-direction: column; gap: 3px; overflow-y: auto; }
+.menu-item {
+  display: flex; align-items: center; gap: 11px; padding: 11px 13px; border-radius: 5px;
+  color: rgba(255,255,255,0.82); font-size: 14px; border: none; background: transparent;
+  cursor: pointer; font-family: inherit; text-align: left; transition: background .15s;
+}
+.menu-item:hover { background: rgba(255,255,255,0.08); color: #fff; }
+.menu-item.active { background: #fff; color: var(--green); font-weight: 600; box-shadow: inset 3px 0 0 var(--gold); }
+.menu-item .ic { width: 20px; height: 20px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+.menu-item svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.sidebar-foot { margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.14); font-size: 11px; color: rgba(255,255,255,0.55); text-align: center; letter-spacing: 1px; }
+
+/* ---------- 主区 / 顶栏 ---------- */
+.main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.topbar {
+  display: flex; align-items: center; gap: 24px;
+  background: var(--card); border-bottom: 1px solid var(--line);
+  padding: 0 28px; height: 62px;
+}
+.topbar h1 { font-size: 19px; color: var(--green); letter-spacing: 1px; white-space: nowrap; }
+.tabs { flex: 1; display: flex; gap: 4px; justify-content: center; }
+.tab { padding: 8px 18px; font-size: 14px; color: var(--text-sub); background: none; border: none; cursor: pointer; font-family: inherit; border-bottom: 2px solid transparent; transition: color .15s; }
+.tab:hover { color: var(--green); }
+.tab.active { color: var(--green); font-weight: 600; border-bottom-color: var(--gold); }
+.topbar-live { display: flex; align-items: center; gap: 14px; font-size: 12.5px; color: var(--text-sub); white-space: nowrap; }
+.topbar-live .lv { display: flex; align-items: center; gap: 6px; }
+.live-dot { width: 8px; height: 8px; border-radius: 50%; background: #2f9e5b; animation: pulse 1.6s infinite; }
+.live-scan { color: var(--green); font-weight: 600; font-variant-numeric: tabular-nums; }
+.clock { font-variant-numeric: tabular-nums; color: var(--text); }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .3; } }
+
+.content { padding: 26px 28px 40px; max-width: 1380px; width: 100%; margin: 0 auto; }
+.page { display: none; }
+.page.active { display: block; animation: fadeUp .4s ease; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* ---------- 通用组件 ---------- */
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 22px; }
+.card + .card { margin-top: 18px; }
+.card-head { display: flex; align-items: baseline; justify-content: space-between; padding-bottom: 12px; margin-bottom: 16px; border-bottom: 1px solid var(--line); }
+.card-head h3 { font-size: 16px; color: var(--green); font-weight: 700; display: flex; align-items: center; gap: 9px; }
+.card-head h3::before { content: ""; width: 4px; height: 16px; background: var(--gold); border-radius: 2px; }
+.card-head .sub { font-size: 12px; color: var(--text-sub); }
+.more { font-size: 13px; color: var(--gold-dark); cursor: pointer; }
+.more:hover { color: var(--green); }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 20px; font-size: 14px; border-radius: 4px; cursor: pointer; font-family: inherit; border: 1px solid transparent; transition: all .15s; }
+.btn-solid { background: var(--green); color: #fff; }
+.btn-solid:hover { background: var(--green-dark); }
+.btn-outline { background: #fff; color: var(--green); border-color: var(--green); }
+.btn-outline:hover { background: #f0f3ee; }
+
+.chip { display: inline-block; padding: 4px 13px; font-size: 13px; color: var(--text-sub); background: transparent; border: 1px solid var(--line); border-radius: 999px; cursor: pointer; transition: all .15s; }
+.chip:hover { color: var(--green); border-color: var(--green); }
+.chip.active { color: #fff; background: var(--green); border-color: var(--green); }
+
+.tag { display: inline-block; padding: 1px 8px; font-size: 11.5px; color: var(--green); border: 1px solid #cfd8cd; border-radius: 3px; background: #fafbf8; }
+.tag.gold { color: var(--gold-dark); border-color: #dfd2ae; background: #fdf9ee; }
+
+/* ---------- 节气条 ---------- */
+.solar-strip {
+  position: relative; overflow: hidden;
+  background: var(--green); color: #fff; border-radius: var(--radius);
+  display: flex; align-items: center; gap: 22px; padding: 18px 26px;
+  margin-bottom: 20px; box-shadow: var(--shadow);
+}
+.solar-strip::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: url("https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1200&q=60");
+  background-size: cover; background-position: center; opacity: 0.22;
+}
+.solar-strip .seal, .solar-strip .solar-main, .solar-strip .solar-side { position: relative; z-index: 1; }
+.solar-strip .deco { position: absolute; right: -14px; top: -16px; opacity: .12; pointer-events: none; }
+.seal { flex-shrink: 0; width: 76px; height: 76px; display: flex; align-items: center; justify-content: center; font-size: 32px; letter-spacing: 2px; color: #f6edd6; border: 2px solid var(--gold); border-radius: 8px; background: rgba(201,168,76,0.14); box-shadow: inset 0 0 0 3px rgba(201,168,76,0.25); }
+.solar-main { flex: 1; min-width: 0; }
+.solar-tag { display: block; font-size: 11.5px; letter-spacing: 3px; color: var(--gold); margin-bottom: 5px; }
+.solar-title { font-size: 25px; font-weight: 700; margin-bottom: 5px; }
+.solar-tip { font-size: 13.5px; color: rgba(255,255,255,0.9); line-height: 1.8; }
+.solar-side { flex-shrink: 0; text-align: right; font-size: 12.5px; color: rgba(255,255,255,0.72); line-height: 1.9; }
+.solar-side b { color: var(--gold); font-weight: 600; }
+
+/* ---------- 概览 ---------- */
+.ov-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 18px; }
+.quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.quick-item { display: flex; flex-direction: column; align-items: center; gap: 9px; padding: 18px 8px; border: 1px solid var(--line); border-radius: var(--radius); background: #fbfaf6; cursor: pointer; transition: all .15s; }
+.quick-item:hover { background: #f2f4ee; border-color: #c6d2c2; transform: translateY(-2px); }
+.quick-item .ic { width: 42px; height: 42px; border-radius: 5px; display: flex; align-items: center; justify-content: center; background: #eef1eb; color: var(--green); }
+.quick-item svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.quick-item span { font-size: 13px; color: var(--text); }
+
+.ring-block { display: flex; align-items: center; gap: 26px; }
+.ring { flex-shrink: 0; width: 168px; cursor: pointer; }
+.ring svg { width: 100%; height: auto; display: block; }
+.ring-track { fill: none; stroke: #e8e5de; stroke-width: 9; }
+.ring-bar { fill: none; stroke: var(--gold); stroke-width: 9; stroke-linecap: round; transform: rotate(-90deg); transform-origin: center; }
+.ring-num { font-size: 26px; font-weight: 700; fill: var(--text); font-variant-numeric: tabular-nums; }
+.ring-cap { font-size: 11.5px; fill: var(--text-sub); }
+.ring-side { flex: 1; min-width: 0; }
+.ring-side .row { display: flex; align-items: center; justify-content: space-between; padding: 9px 0; border-bottom: 1px dashed var(--line); font-size: 13px; color: var(--text-sub); }
+.ring-side .row:last-child { border-bottom: none; }
+.ring-side .row b { color: var(--text); font-size: 15px; font-variant-numeric: tabular-nums; }
+
+.news-list { position: relative; }
+.news-list::before { content: ""; position: absolute; left: 5px; top: 6px; bottom: 6px; width: 1px; background: var(--line); }
+.news-list li { position: relative; display: flex; align-items: center; gap: 11px; padding: 11px 0; border-bottom: 1px dashed var(--line); cursor: pointer; }
+.news-list li:last-child { border-bottom: none; }
+.news-list li:hover .t { color: var(--green); }
+.news-list .dot { flex-shrink: 0; width: 11px; height: 11px; border-radius: 50%; background: #fff; border: 2px solid var(--green); z-index: 1; }
+.news-list .cat { flex-shrink: 0; }
+.news-list .t { flex: 1; min-width: 0; font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.news-list .d { flex-shrink: 0; font-size: 12px; color: var(--text-sub); font-variant-numeric: tabular-nums; }
+
+/* ---------- 百科 / 分类标签 ---------- */
+.kb-tags, .news-tags, .cm-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.kb-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+@media (max-width: 1000px) { .kb-grid { grid-template-columns: repeat(2, 1fr); } }
+.kb-card { display: flex; flex-direction: column; gap: 8px; cursor: pointer; transition: all .15s; }
+.kb-card:hover { border-color: #c6d2c2; transform: translateY(-2px); }
+.kb-card h4 { font-size: 15.5px; color: var(--green); font-weight: 700; line-height: 1.45; }
+.kb-card p { font-size: 13px; color: var(--text-sub); flex: 1; line-height: 1.75; }
+.kb-open { font-size: 12.5px; color: var(--gold-dark); align-self: flex-end; }
+.kb-open:hover { color: var(--green); }
+
+/* ---------- 扫码检索 ---------- */
+.scan-row { display: flex; gap: 12px; margin: 4px 0 14px; }
+.scan-input { flex: 1; padding: 11px 15px; font-size: 14px; font-family: inherit; border: 1px solid var(--line); border-radius: 4px; background: #fbfaf6; }
+.scan-input:focus { outline: none; border-color: var(--green); }
+.code-label { font-size: 12.5px; color: var(--text-sub); margin-bottom: 8px; }
+.codes { display: flex; flex-wrap: wrap; gap: 8px; }
+.code { padding: 4px 11px; font-size: 12.5px; font-variant-numeric: tabular-nums; color: var(--green); border: 1px solid #cfd8cd; border-radius: 4px; background: #fafbf8; cursor: pointer; font-family: inherit; transition: all .15s; }
+.code:hover { border-color: var(--green); background: #eef4ec; }
+
+.scan-empty { text-align: center; padding: 26px 10px 20px; color: var(--text-sub); }
+.scan-empty .big { font-size: 34px; margin-bottom: 8px; color: var(--green); }
+.scan-empty p { font-size: 13px; }
+
+.result-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.result-head h4 { font-size: 19px; color: var(--green); }
+.status { padding: 3px 12px; font-size: 12px; border-radius: 999px; color: #2f7a44; background: #eef4ec; border: 1px solid #c8dcc8; }
+.status.err { color: #a8523f; background: #f9efec; border-color: #e3c3ba; }
+.status.warn { color: var(--gold-dark); background: #fdf6e3; border-color: #e2d3a5; }
+.result-meta { display: flex; flex-wrap: wrap; gap: 8px 26px; font-size: 13.5px; color: var(--text-sub); margin-bottom: 8px; }
+.result-meta b { color: var(--text); font-weight: 600; }
+.result-tags { display: flex; gap: 8px; margin: 12px 0 18px; }
+.tl { position: relative; margin-top: 6px; }
+.tl::before { content: ""; position: absolute; left: 7px; top: 8px; bottom: 8px; width: 1px; background: var(--line); }
+.tl-item { position: relative; padding: 8px 0 8px 34px; }
+.tl-item::before { content: ""; position: absolute; left: 2px; top: 14px; width: 11px; height: 11px; border-radius: 50%; background: #fff; border: 2px solid var(--green); z-index: 1; }
+.tl-item h5 { font-size: 14px; color: var(--text); }
+.tl-item .m { font-size: 12.5px; color: var(--text-sub); }
+
+/* ---------- 统计 ---------- */
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 18px; }
+@media (max-width: 1000px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+.kpi { display: flex; align-items: center; gap: 14px; }
+.kpi .ic { width: 46px; height: 46px; flex-shrink: 0; border-radius: 5px; display: flex; align-items: center; justify-content: center; background: #eef1eb; color: var(--green); }
+.kpi svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.kpi .l { font-size: 12.5px; color: var(--text-sub); margin-bottom: 2px; }
+.kpi .v { font-size: 26px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; line-height: 1.15; }
+.kpi .d { font-size: 12px; margin-top: 3px; }
+.kpi .d.up { color: #2f7a44; }
+.kpi .d.flat { color: var(--text-sub); }
+
+.charts { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 18px; }
+.chart-card h3 { margin-bottom: 6px; }
+.range-toggle { display: flex; gap: 6px; }
+.range-toggle .chip { padding: 3px 11px; font-size: 12px; }
+.chart-wrap { position: relative; }
+.chart-tip { position: absolute; transform: translate(-50%, -115%); background: var(--green); color: #fff; font-size: 12px; padding: 5px 10px; border-radius: 4px; pointer-events: none; opacity: 0; transition: opacity .15s; white-space: nowrap; z-index: 5; }
+.chart-tip.show { opacity: 1; }
+.chart-tip b { color: var(--gold); font-variant-numeric: tabular-nums; }
+.axis-label { font-size: 11px; fill: var(--text-sub); }
+.bar-row { display: flex; align-items: center; gap: 12px; margin: 9px 0; }
+.bar-name { width: 44px; text-align: right; font-size: 13px; color: var(--text-sub); flex-shrink: 0; }
+.bar-track { flex: 1; height: 16px; background: #f1efe9; border-radius: 3px; overflow: hidden; }
+.bar-fill { height: 100%; background: var(--green); border-radius: 3px; cursor: pointer; transition: filter .15s; }
+.bar-fill:hover { filter: brightness(1.12); }
+.bar-fill.hot { background: var(--gold); }
+.bar-val { width: 30px; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--text); flex-shrink: 0; }
+.empty { text-align: center; color: var(--text-sub); font-size: 13px; padding: 18px 0 6px; }
+.act-list { display: flex; flex-direction: column; }
+.act-item { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px dashed var(--line); font-size: 13px; }
+.act-item:last-child { border-bottom: none; }
+.act-item .tag { flex-shrink: 0; }
+.act-item .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.act-item .d { color: var(--text-sub); font-size: 12px; flex-shrink: 0; }
+
+/* ---------- 新闻公告时间线 ---------- */
+.tl-news li { position: relative; display: flex; align-items: baseline; gap: 14px; padding: 14px 0 14px 30px; border-bottom: 1px dashed var(--line); cursor: pointer; }
+.tl-news li:last-child { border-bottom: none; }
+.tl-news .dot { position: absolute; left: 2px; top: 20px; width: 11px; height: 11px; border-radius: 50%; background: #fff; border: 2px solid var(--green); }
+.tl-news .d { width: 84px; flex-shrink: 0; font-size: 12.5px; color: var(--text-sub); font-variant-numeric: tabular-nums; }
+.tl-news .cat { flex-shrink: 0; }
+.tl-news .t { flex: 1; font-size: 14px; color: var(--text); }
+.tl-news li:hover .t { color: var(--green); }
+
+/* ---------- 农产品介绍 ---------- */
+.pc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 16px; }
+.pc-card { display: flex; gap: 15px; padding: 16px; }
+.pc-thumb { width: 74px; height: 74px; flex-shrink: 0; border-radius: 5px; display: flex; align-items: center; justify-content: center; font-size: 34px; border: 1px solid var(--line); }
+.pc-main { flex: 1; min-width: 0; }
+.pc-head { display: flex; align-items: center; gap: 8px; }
+.pc-head h4 { font-size: 15.5px; color: var(--green); font-weight: 700; }
+.pc-meta { font-size: 12.5px; color: var(--text-sub); margin: 4px 0 7px; line-height: 1.6; }
+.pc-meta b { color: var(--text); font-weight: 600; }
+.pc-certs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 7px; }
+.pc-feat { font-size: 12px; color: var(--text-sub); }
+.pc-foot { display: flex; align-items: center; justify-content: flex-end; gap: 14px; margin-top: 8px; }
+.pc-trace { font-size: 13px; color: var(--gold-dark); cursor: pointer; }
+.pc-trace:hover { color: var(--green); }
+
+/* ---------- 追踪监测 ---------- */
+.tk-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 18px; }
+.tk-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.tk-table th { text-align: left; color: var(--text-sub); font-weight: 600; font-size: 12px; padding: 9px 8px; border-bottom: 1px solid var(--line); }
+.tk-table td { padding: 10px 8px; border-bottom: 1px dashed var(--line); }
+.tk-table tr:last-child td { border-bottom: none; }
+.tk-row { cursor: pointer; transition: background .12s; }
+.tk-row:hover { background: #fafbf6; }
+.tk-status { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; }
+.tk-status i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+.tk-ok i { background: #2f7a44; }
+.tk-warn i { background: var(--gold); }
+.tk-foot { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px; color: var(--text-sub); line-height: 1.9; }
+.tk-foot b { color: var(--text); }
+
+/* 批次详情弹窗 */
+.dt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 20px; font-size: 13px; color: var(--text-sub); margin-bottom: 14px; }
+.dt-grid b { color: var(--text); font-weight: 600; }
+.dt-chart { border: 1px solid var(--line); border-radius: 5px; padding: 12px; margin-bottom: 14px; background: #fbfaf6; }
+.dt-legend { display: flex; gap: 18px; font-size: 12px; color: var(--text-sub); margin-top: 6px; }
+.dt-legend span { display: flex; align-items: center; gap: 5px; }
+.dt-legend i { width: 12px; height: 3px; border-radius: 2px; display: inline-block; }
+.dt-stats { display: flex; gap: 18px; font-size: 12.5px; color: var(--text-sub); margin-bottom: 12px; }
+.dt-stats b { color: var(--text); font-variant-numeric: tabular-nums; }
+.dt-events { position: relative; }
+.dt-events::before { content: ""; position: absolute; left: 5px; top: 8px; bottom: 8px; width: 1px; background: var(--line); }
+.dt-events li { position: relative; padding: 6px 0 6px 26px; font-size: 12.5px; color: var(--text); }
+.dt-events li::before { content: ""; position: absolute; left: 0; top: 12px; width: 11px; height: 11px; border-radius: 50%; background: #fff; border: 2px solid var(--gold); }
+
+/* ---------- 用户交流 ---------- */
+.post-box { display: flex; gap: 10px; align-items: flex-end; margin-bottom: 10px; }
+.post-box textarea { flex: 1; resize: vertical; min-height: 78px; padding: 10px 12px; font-size: 13.5px; font-family: inherit; border: 1px solid var(--line); border-radius: 4px; background: #fbfaf6; }
+.post-box textarea:focus { outline: none; border-color: var(--green); }
+.post { display: flex; gap: 12px; padding: 15px 0; border-bottom: 1px dashed var(--line); }
+.post:last-child { border-bottom: none; }
+.post-avatar { flex-shrink: 0; width: 40px; height: 40px; border-radius: 5px; background: var(--green); color: #fff; font-size: 16px; display: flex; align-items: center; justify-content: center; }
+.post-main { flex: 1; min-width: 0; }
+.post-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.post-author { font-size: 13.5px; color: var(--text); font-weight: 600; }
+.post-time { font-size: 12px; color: var(--text-sub); }
+.post-body { font-size: 13.5px; color: var(--text); line-height: 1.7; }
+.post-actions { display: flex; gap: 20px; margin-top: 7px; font-size: 12.5px; color: var(--text-sub); }
+.post-actions span { cursor: pointer; }
+.post-actions span:hover, .post-actions span.liked { color: var(--green); font-weight: 600; }
+
+/* ---------- 后台管理 ---------- */
+.adm-tabs { display: flex; gap: 8px; margin-bottom: 18px; }
+.adm-note { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-sub); background: #fbf8ef; border: 1px solid #e7dcc0; border-radius: 4px; padding: 9px 13px; margin-bottom: 16px; }
+.adm-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.adm-table th { text-align: left; color: var(--text-sub); font-weight: 600; font-size: 12px; padding: 9px 10px; border-bottom: 1px solid var(--line); }
+.adm-table td { padding: 11px 10px; border-bottom: 1px dashed var(--line); }
+.adm-table tr:last-child td { border-bottom: none; }
+.role-tag { display: inline-block; padding: 1px 9px; font-size: 11.5px; border-radius: 3px; }
+.role-admin { color: var(--gold-dark); background: #fdf6e3; border: 1px solid #e2d3a5; }
+.role-user { color: var(--green); background: #eef4ec; border: 1px solid #c8dcc8; }
+.act { cursor: pointer; color: var(--green); font-size: 12.5px; margin-right: 10px; }
+.act:hover { text-decoration: underline; }
+.act.danger { color: #a8523f; }
+
+.form-row { margin-bottom: 12px; }
+.form-label { display: block; font-size: 12.5px; color: var(--text-sub); margin-bottom: 5px; }
+.form-input, .form-select, .form-textarea { width: 100%; padding: 8px 11px; font-size: 13.5px; font-family: inherit; border: 1px solid var(--line); border-radius: 4px; background: #fbfaf6; }
+.form-input:focus, .form-select:focus, .form-textarea:focus { outline: none; border-color: var(--green); }
+.form-textarea { resize: vertical; min-height: 110px; line-height: 1.7; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+.adm-bar { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+
+/* ---------- 详情正文 ---------- */
+.art-cat { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.art-title { font-size: 21px; color: var(--green); line-height: 1.4; margin-bottom: 8px; }
+.art-meta { font-size: 12.5px; color: var(--text-sub); margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.art-body { font-size: 14px; color: var(--text); line-height: 1.95; }
+.art-body p { margin-bottom: 12px; }
+
+/* ---------- 弹窗 ---------- */
+.modal-overlay { position: fixed; inset: 0; background: rgba(26,38,30,0.42); display: flex; align-items: flex-start; justify-content: center; padding: 60px 20px; z-index: 80; opacity: 0; pointer-events: none; transition: opacity .2s; overflow: auto; }
+.modal-overlay.show { opacity: 1; pointer-events: auto; }
+.modal { background: #fff; border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 18px 50px rgba(0,0,0,.18); width: 100%; max-width: 660px; animation: pop .25s; }
+@keyframes pop { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
+.modal-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 22px; border-bottom: 1px solid var(--line); }
+.modal-head h3 { font-size: 17px; color: var(--green); }
+.modal-close { border: none; background: none; font-size: 22px; color: var(--text-sub); cursor: pointer; line-height: 1; }
+.modal-close:hover { color: var(--green); }
+.modal-body { padding: 20px 22px; max-height: 66vh; overflow: auto; }
+.modal-foot { padding: 14px 22px; border-top: 1px solid var(--line); display: flex; justify-content: flex-end; gap: 10px; }
+
+/* ---------- 提示条 ---------- */
+.toast { position: fixed; left: 50%; bottom: 34px; transform: translateX(-50%) translateY(20px); background: var(--green); color: #fff; font-size: 13px; padding: 10px 20px; border-radius: 5px; box-shadow: 0 6px 18px rgba(0,0,0,0.16); opacity: 0; pointer-events: none; transition: all .25s; z-index: 99; }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <!-- ======== 侧边栏 ======== -->
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark">🌾</span>
+      <div>
+        <div class="t">农产品质量安全</div>
+        <div class="t">追溯管理系统</div>
+      </div>
+    </div>
+    <nav class="menu" id="menu"></nav>
+    <div class="sidebar-foot">农品鉴真 · 一物一码全程可溯</div>
+  </aside>
+
+  <!-- ======== 主区 ======== -->
+  <div class="main">
+    <header class="topbar">
+      <h1 id="pageTitle">系统概览</h1>
+      <nav class="tabs" id="tabs"></nav>
+      <div class="topbar-live">
+        <span class="lv"><i class="live-dot"></i>实时在线</span>
+        <span class="lv">今日扫码 <b class="live-scan" id="liveScan">--</b> 次</span>
+        <span class="clock" id="topClock"></span>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- ===== 页面一：系统概览 ===== -->
+      <section class="page active" id="page-overview">
+        <div class="solar-strip">
+          <svg class="deco" width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="0.5">
+            <path d="M12 22V6c0-2 2-3 4-3" /><path d="M12 8c-2 1-4 0-4-2 2-1 4 0 4 2z" />
+            <path d="M12 12c-2 1-4 0-4-2 2-1 4 0 4 2z" /><path d="M12 16c-2 1-4 0-4-2 2-1 4 0 4 2z" />
+          </svg>
+          <div class="seal">处暑</div>
+          <div class="solar-main">
+            <span class="solar-tag">今日节气 · 农事要务</span>
+            <h2 class="solar-title">处暑</h2>
+            <p class="solar-tip">暑热渐消，水稻灌浆管水，秋菜陆续播种，防秋老虎。</p>
+          </div>
+          <div class="solar-side">下一节气：<b>白露</b>（9月7日 19:41）<br />早秋作物陆续进入成熟期</div>
+        </div>
+
+        <div class="ov-grid">
+          <div class="card">
+            <div class="card-head"><h3>快速入口</h3><span class="sub">常用功能直达</span></div>
+            <div class="quick-grid" id="quickGrid"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>核心数据</h3><span class="sub" id="ringSub">本季度质量抽检</span></div>
+            <div class="ring-block">
+              <div class="ring" id="ringBox" title="点击查看数据统计">
+                <svg viewBox="0 0 140 140">
+                  <circle class="ring-track" cx="70" cy="70" r="58"></circle>
+                  <circle class="ring-bar" id="passRing" cx="70" cy="70" r="58"></circle>
+                  <text x="70" y="66" class="ring-num" id="ringNum" text-anchor="middle">--</text>
+                  <text x="70" y="87" class="ring-cap" text-anchor="middle">抽检合格率</text>
+                </svg>
+              </div>
+              <div class="ring-side" id="ringSide"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:18px">
+          <div class="card-head"><h3>最新公告</h3><a class="more" data-page="news">更多 ›</a></div>
+          <ul class="news-list" id="ovNews"></ul>
+        </div>
+      </section>
+
+      <!-- ===== 页面二：农业百科 ===== -->
+      <section class="page" id="page-kb">
+        <div class="solar-strip">
+          <div class="seal">处暑</div>
+          <div class="solar-main">
+            <span class="solar-tag">今日节气</span>
+            <h2 class="solar-title">处暑</h2>
+            <p class="solar-tip">暑热渐消，水稻灌浆管水，秋菜陆续播种，防秋老虎。农事渐入秋管，宜查墒排涝、防病虫、促灌浆。</p>
+          </div>
+          <div class="solar-side">下一节气：<b>白露</b>（9月7日 19:41）</div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>农业百科</h3><span class="sub">科学种田 · 点击卡片查看全文</span></div>
+          <div class="kb-tags" id="kbTags"></div>
+          <div class="kb-grid" id="kbGrid"></div>
+        </div>
+      </section>
+
+      <!-- ===== 页面三：扫码检索 ===== -->
+      <section class="page" id="page-scan">
+        <div class="card">
+          <div class="card-head"><h3>扫码溯源</h3><span class="sub">输入溯源防伪码，或调用摄像头扫描包装二维码</span></div>
+          <div class="scan-row">
+            <input class="scan-input" type="text" placeholder="输入溯源防伪码，如 NY20260001" id="scanInput" />
+            <button class="btn btn-solid" id="scanBtn">查 询</button>
+            <button class="btn btn-outline" id="cameraBtn">摄像头扫码</button>
+          </div>
+          <p class="code-label">演示溯源码（点击即可查询）</p>
+          <div class="codes" id="codes"></div>
+        </div>
+        <div id="scanResult"></div>
+      </section>
+
+      <!-- ===== 页面四：数据统计 ===== -->
+      <section class="page" id="page-stats">
+        <div class="kpis" id="kpis"></div>
+        <div class="charts">
+          <div class="card chart-card">
+            <div class="card-head">
+              <h3>扫码趋势</h3>
+              <div class="range-toggle"><span class="chip active" data-range="7">近 7 日</span><span class="chip" data-range="30">近 30 日</span></div>
+            </div>
+            <div class="chart-wrap">
+              <div class="chart-tip" id="trendTip"></div>
+              <svg id="trendChart" viewBox="0 0 560 280" width="100%" style="display:block"></svg>
+            </div>
+          </div>
+          <div class="card chart-card">
+            <div class="card-head"><h3>在库品类分布</h3><span class="sub">点击条形查看该类产品</span></div>
+            <div id="barChart"></div>
+          </div>
+        </div>
+        <div class="card" id="catDetail" style="display:none;margin-top:18px"></div>
+        <div class="card" style="margin-top:18px">
+          <div class="card-head"><h3>最近活跃</h3><span class="sub">实时扫码与操作动态</span></div>
+          <div class="act-list" id="activity"></div>
+        </div>
+      </section>
+
+      <!-- ===== 页面五：新闻公告 ===== -->
+      <section class="page" id="page-news">
+        <div class="card">
+          <div class="card-head"><h3>新闻公告</h3><span class="sub">权威发布 · 点击条目查看全文</span></div>
+          <div class="news-tags" id="newsTags"></div>
+          <ul class="tl-news" id="newsList"></ul>
+        </div>
+      </section>
+
+      <!-- ===== 页面六：农产品介绍 ===== -->
+      <section class="page" id="page-products">
+        <div class="card">
+          <div class="card-head"><h3>农产品介绍</h3><span class="sub">在库 14 款 · 一物一码全程可溯</span></div>
+          <div class="kb-tags" id="pcTags"></div>
+          <div class="pc-grid" id="pcGrid"></div>
+        </div>
+      </section>
+
+      <!-- ===== 页面七：追踪监测 ===== -->
+      <section class="page" id="page-track">
+        <div class="kpis" id="tkKpis"></div>
+        <div class="tk-grid">
+          <div class="card">
+            <div class="card-head"><h3>重点在产批次</h3><span class="sub">共 20 条 · 点击行查看详细数据</span></div>
+            <table class="tk-table">
+              <thead><tr><th>批次号</th><th>产品</th><th>基地</th><th>当前环节</th><th>温度</th><th>湿度</th><th>状态</th></tr></thead>
+              <tbody id="tkRows"></tbody>
+            </table>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>基地设备在线率</h3><span class="sub">传感器采集 · 5 大基地</span></div>
+            <div id="tkBase"></div>
+            <div class="tk-foot">冷链运输车辆在途 <b>128</b> 辆<br/>今日质量预警 <b style="color:var(--gold-dark)">3</b> 条（均已派单处理）</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 页面八：用户交流 ===== -->
+      <section class="page" id="page-community">
+        <div class="card">
+          <div class="card-head"><h3>用户交流</h3><span class="sub">种植经验 · 好物分享 · 互助答疑</span></div>
+          <div class="cm-tags" id="cmTags"></div>
+          <div class="post-box">
+            <textarea id="postInput" placeholder="分享一下你的农事经验，或有什么想聊的…"></textarea>
+            <button class="btn btn-solid" id="postBtn" type="button">发 布</button>
+          </div>
+          <div id="postList"></div>
+        </div>
+      </section>
+
+      <!-- ===== 页面九：后台管理 ===== -->
+      <section class="page" id="page-admin">
+        <div class="adm-tabs" id="admTabs"></div>
+        <div id="admPanel"></div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<!-- 弹窗 -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-head"><h3 id="modalTitle">详情</h3><button class="modal-close" id="modalClose" type="button">×</button></div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot" id="modalFoot" style="display:none"></div>
+  </div>
+</div>
+
+<!-- 轻提示 -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   基础工具
+   ========================================================= */
+function pad2(n) { return (n < 10 ? "0" : "") + n; }
+function fmtDate(d) { return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+function dayAgo(days) { var d = new Date(2026, 7, 31); d.setDate(d.getDate() - days); return fmtDate(d); }
+function seedRand(s) { return function () { s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
+var OPERS = ["张师傅", "李工", "王姐", "陈师傅", "赵工"];
+var WEEK = ["日", "一", "二", "三", "四", "五", "六"];
+function nowStr() {
+  var d = new Date();
+  return d.getFullYear() + "/" + (d.getMonth() + 1) + "/" + d.getDate() + " " +
+    pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds());
+}
+
+/* =========================================================
+   图标（线性 SVG）
+   ========================================================= */
+function icon(name) {
+  var P = {
+    overview: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+    products: '<path d="M5 19c0-7 4.5-12 14-13-1 10-6.5 14-14 13z"/><path d="M5 19c3.5-6 7.5-9 12-11"/>',
+    scan:     '<path d="M5 4v16"/><path d="M8.5 4v16"/><path d="M12 4v16"/><path d="M15.5 4v16"/><path d="M19 4v16"/>',
+    track:    '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/>',
+    stats:    '<path d="M5 20V10"/><path d="M10 20V4"/><path d="M15 20v-6"/><path d="M20 20V7"/>',
+    news:     '<path d="M7 3h10a1 1 0 0 1 1 1v17H6V4a1 1 0 0 1 1-1z"/><path d="M9.5 8h5M9.5 12h5"/>',
+    kb:       '<path d="M6.5 2A2.5 2.5 0 0 0 4 4.5v15A2.5 2.5 0 0 1 6.5 17H20V2z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
+    community:'<path d="M12 3a9 9 0 0 1 9 9c0 4.4-3.6 8-8.1 8-1.4 0-2.7-.3-3.8-.8L5 20l1.2-3A8.4 8.4 0 0 1 12 3z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/>',
+    admin:    '<circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.1l2-1.4-2-3.5-2.4 1a7 7 0 0 0-1.8-1L14.3 3h-4l-.4 2a7 7 0 0 0-1.8 1l-2.4-1-2 3.5 2 1.4a7 7 0 0 0 0 2.2l-2 1.4 2 3.5 2.4-1a7 7 0 0 0 1.8 1l.4 2h4l.4-2a7 7 0 0 0 1.8-1l2.4 1 2-3.5-2-1.4a7 7 0 0 0 .1-1.1z"/>'
+  };
+  return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (P[name] || "") + "</svg>";
+}
+
+/* =========================================================
+   产品旅程生成器（按品类模板生成完整溯源链路）
+   ========================================================= */
+var JTYPE = {
+  plant: [
+    ["播种育苗", 145, "育苗基地", "浸种催芽，苗床精细管理，出苗齐壮"],
+    ["田间生长", 75, "标准化基地", "水肥一体管理，绿色防控，定期巡田记录"],
+    ["采收分选", 12, "分选车间", "人工采收，分级挑选，剔除病残次品"],
+    ["加工包装", 8, "加工包装车间", "清洗、烘干、定量包装，粘贴溯源防伪标签"],
+    ["冷链仓储", 3, "区域冷链中心", "低温恒湿存储，出库复核，扫码放行"]
+  ],
+  animal: [
+    ["种苗投放", 200, "养殖基地", "健康种苗入场，动物检疫合格"],
+    ["养殖管理", 60, "养殖栏舍", "科学饲喂，定期防疫，环境自动监测"],
+    ["采收屠宰", 5, "定点屠宰厂", "检验检疫合格，快速排酸处理"],
+    ["加工包装", 3, "加工包装车间", "分装称重，低温锁鲜，粘贴溯源标签"],
+    ["冷链仓储", 2, "区域冷链中心", "冷链存储，出库复核，扫码放行"]
+  ],
+  tea: [
+    ["茶园管护", 210, "高山茶园", "人工除草，生物防治，有机施肥"],
+    ["明前采摘", 60, "高山茶园", "清晨露水初干时采摘一芽一叶"],
+    ["手工炒制", 12, "制茶车间", "老师傅柴火杀青、揉捻、烘干"],
+    ["审评定级", 6, "品控室", "茶汤香气审评，分级包装"],
+    ["恒温仓储", 2, "恒温茶仓", "密封避光存储，出库复核"]
+  ],
+  honey: [
+    ["蜂场放养", 120, "深山蜂场", "洋槐花期进山，逐花放蜂"],
+    ["蜜源采集", 40, "深山蜂场", "自然封盖后摇蜜，不加热浓缩"],
+    ["过滤分装", 10, "灌装车间", "40 目过滤除杂，玻璃瓶灌装"],
+    ["质检入库", 4, "品控室", "波美度、水分抽检合格"],
+    ["常温仓储", 2, "阴凉库", "避光常温存储，出库复核"]
+  ]
+};
+function buildJourney(p) {
+  var t = JTYPE[p.jtype] || JTYPE.plant, out = [];
+  for (var i = 0; i < t.length; i++) {
+    out.push({ stage: t[i][0], date: dayAgo(t[i][1]), loc: p.origin + t[i][2], person: OPERS[i % OPERS.length], note: t[i][3] });
+  }
+  out.push({ stage: "物流在途", date: "2026-08-31", loc: "顺丰冷链 · 发往消费端", person: "承运司机", note: "全程冷链运输，温湿度每 5 分钟上报一次" });
+  return out;
+}
+
+/* =========================================================
+   默认数据（14 产品 / 12 新闻 / 14 百科 / 统计 / 用户 / 帖子）
+   ========================================================= */
+var DEFAULT = { v: 1, products: [], news: [], kb: [], facts: {}, users: [], posts: [] };
+DEFAULT.products = [
+  { id: "p01", name: "有机五常大米", category: "粮油", emoji: "🍚", color: "#f6e8d5", origin: "黑龙江五常", brand: "绿野香", price: "¥ 89 / 5kg", jtype: "plant",
+    certs: ["有机认证", "地理标志", "绿色食品"], features: ["黑土寒地", "一年一季", "有机种植", "米香浓郁"], codes: ["NY20260001", "NY20260011"],
+    desc: "五常民乐乡的黑土地，土层厚、有机质含量高，一年只种一季稻。灌溉用山泉水，底肥是发酵好的农家肥，不用化学农药。米粒饱满、油亮，煮出来香，凉了也不回生。", journey: buildJourney({ origin: "黑龙江五常", jtype: "plant" }) },
+  { id: "p02", name: "富硒土鸡蛋", category: "禽蛋", emoji: "🥚", color: "#fdf3e0", origin: "湖北恩施", brand: "硒谷源", price: "¥ 45 / 30枚", jtype: "animal",
+    certs: ["富硒认证", "无抗认证"], features: ["山地散养", "富硒营养", "无抗生素", "蛋黄金亮"], codes: ["NY20260002"],
+    desc: "鸡散养在恩施富硒山区的林子里，白天啄食虫草和谷物，晚上回栏。这片土壤天然含硒，蛋黄偏红、有韧性，白水煮就很好吃。", journey: buildJourney({ origin: "湖北恩施", jtype: "animal" }) },
+  { id: "p03", name: "红富士苹果", category: "水果", emoji: "🍎", color: "#fde2e2", origin: "山东烟台", brand: "果缘汇", price: "¥ 59 / 5kg", jtype: "plant",
+    certs: ["绿色食品", "地理标志"], features: ["脆甜多汁", "产地直发", "自然成熟", "冷链运输"], codes: ["NY20260003"],
+    desc: "烟台栖霞的果园，靠山，昼夜温差大，苹果糖分积累足。树熟才摘，不催熟、不打蜡。果肉脆，汁水足，带一点果酸回甘。", journey: buildJourney({ origin: "山东烟台", jtype: "plant" }) },
+  { id: "p04", name: "高山云雾绿茶", category: "茶饮", emoji: "🍵", color: "#e4f2e4", origin: "浙江安吉", brand: "云上茶业", price: "¥ 128 / 250g", jtype: "tea",
+    certs: ["有机认证", "地理标志"], features: ["高山云雾", "明前嫩芽", "手工炒制", "清香回甘"], codes: ["NY20260004"],
+    desc: "安吉海拔 800 多米的山场，常年云雾缭绕。明前采一芽一叶，请的老师傅手工炒制。茶汤清亮，豆香带甜，挺耐泡。", journey: buildJourney({ origin: "浙江安吉", jtype: "tea" }) },
+  { id: "p05", name: "天然洋槐蜂蜜", category: "蜂产品", emoji: "🍯", color: "#fbf0d0", origin: "陕西秦岭", brand: "蜜之源", price: "¥ 78 / 500g", jtype: "honey",
+    certs: ["有机认证", "无添加认证"], features: ["天然成熟", "波美度高", "无添加", "花香清雅"], codes: ["NY20260005"],
+    desc: "蜂场在秦岭深处，旁边是成片的洋槐林。等蜜自然封盖了才摇，波美度能到 42 度以上。不加热、不浓缩，就是原蜜。", journey: buildJourney({ origin: "陕西秦岭", jtype: "honey" }) },
+  { id: "p06", name: "沙瓤西红柿", category: "蔬菜", emoji: "🍅", color: "#fde4e0", origin: "河北衡水", brand: "鲜丰园", price: "¥ 29 / 2.5kg", jtype: "plant",
+    certs: ["绿色食品"], features: ["沙瓤多汁", "自然授粉", "酸甜适口", "当日采摘"], codes: ["NY20260006"],
+    desc: "老品种的粉西红柿，自然授粉，熟了是沙瓤。掰开能看见籽，酸甜比例刚好。早上摘了当天发，收到直接当水果吃也行。", journey: buildJourney({ origin: "河北衡水", jtype: "plant" }) },
+  { id: "p07", name: "赣南脐橙", category: "水果", emoji: "🍊", color: "#fdeed3", origin: "江西赣州", brand: "橙意浓", price: "¥ 66 / 5kg", jtype: "plant",
+    certs: ["地理标志", "绿色食品"], features: ["果大皮薄", "肉质细嫩", "甜酸适口", "产地直供"], codes: ["NY20260007"],
+    desc: "赣州丘陵的红壤橙子，日照足，果皮薄、肉细。糖酸比是调出来的口感，不是死甜，带一点果酸，回口清爽。", journey: buildJourney({ origin: "江西赣州", jtype: "plant" }) },
+  { id: "p08", name: "散养土猪肉", category: "肉类", emoji: "🥩", color: "#fbe0dc", origin: "四川眉山", brand: "山野香", price: "¥ 98 / 1kg", jtype: "animal",
+    certs: ["无抗认证", "生态养殖"], features: ["散养300天", "谷物喂养", "肉质紧实", "全程冷链"], codes: ["NY20260008"],
+    desc: "眉山山里的黑猪，养了 300 多天，吃玉米、红薯藤和青饲料。肉紧，肥肉不腻，煮汤清甜。屠宰后直接排酸、冷链发货。", journey: buildJourney({ origin: "四川眉山", jtype: "animal" }) },
+  { id: "p09", name: "阳澄湖大闸蟹", category: "水产", emoji: "🦀", color: "#fde9d8", origin: "江苏苏州", brand: "湖鲜记", price: "¥ 128 / 4只", jtype: "animal",
+    certs: ["地理标志", "绿色食品"], features: ["生态养殖", "青背白肚", "黄满膏肥", "产地直发"], codes: ["NY20260009"],
+    desc: "围网养在阳澄湖里，水清，饵料是螺蛳和玉米。蟹黄饱满、膏是黏嘴的，壳青肚白。每只都过磅，按规格分装。", journey: buildJourney({ origin: "江苏苏州", jtype: "animal" }) },
+  { id: "p10", name: "庆元有机香菇", category: "菌菇", emoji: "🍄", color: "#f0e6d2", origin: "浙江庆元", brand: "山珍源", price: "¥ 68 / 500g", jtype: "plant",
+    certs: ["有机认证", "地理标志"], features: ["有机栽培", "朵大肉厚", "菌香浓郁", "高蛋白低脂"], codes: ["NY20260010"],
+    desc: "庆元是老香菇产区。用硬木屑做菌棒，出菇棚控温控湿，不加农药。菇肉厚，菌香足，炖汤特别出味。", journey: buildJourney({ origin: "浙江庆元", jtype: "plant" }) },
+  { id: "p11", name: "临安山核桃", category: "坚果", emoji: "🌰", color: "#eee2d0", origin: "浙江临安", brand: "山货集", price: "¥ 88 / 500g", jtype: "plant",
+    certs: ["地理标志"], features: ["天目山产", "自然成熟", "低温烘烤", "酥脆香甜"], codes: ["NY20260012"],
+    desc: "长在天目山的山坡上，白露过后才打下来。当天去壳、清洗，低温慢烘，不加香精。壳薄仁满，咬起来酥脆。", journey: buildJourney({ origin: "浙江临安", jtype: "plant" }) },
+  { id: "p12", name: "呼伦贝尔纯牛奶", category: "乳品", emoji: "🥛", color: "#e8f0fc", origin: "内蒙古呼伦贝尔", brand: "草原牧场", price: "¥ 79 / 250ml×12", jtype: "animal",
+    certs: ["有机认证"], features: ["黄金奶源带", "高蛋白", "0添加", "冷链直达"], codes: ["NY20260013"],
+    desc: "呼伦贝尔草场放养的荷斯坦牛，吃天然牧草。挤奶后两小时内降温，低温杀菌，不加任何添加。蛋白质 3.6 以上，奶香浓。", journey: buildJourney({ origin: "内蒙古呼伦贝尔", jtype: "animal" }) },
+  { id: "p13", name: "沁州黄小米", category: "杂粮", emoji: "🌾", color: "#fdf3d8", origin: "山西沁县", brand: "沁州坊", price: "¥ 58 / 2.5kg", jtype: "plant",
+    certs: ["地理标志"], features: ["皇家贡米", "金黄圆润", "熬粥出油", "温养脾胃"], codes: ["NY20260014"],
+    desc: "沁县特有的红壤地，种的是老品种谷子，产量不高但米香足。熬粥粘稠、出油，米汤能挂碗。", journey: buildJourney({ origin: "山西沁县", jtype: "plant" }) },
+  { id: "p14", name: "云南高原西兰花", category: "蔬菜", emoji: "🥦", color: "#e2f2e0", origin: "云南昆明", brand: "云岭鲜", price: "¥ 32 / 2kg", jtype: "plant",
+    certs: ["绿色食品"], features: ["高原种植", "花球紧实", "高维C", "当日采摘"], codes: ["NY20260015"],
+    desc: "昆明周边海拔 2000 米的高原，冷凉气候，昼夜温差大，花球长得紧实。当天采摘、冰水预冷、冷链发出，到家还带着水汽。", journey: buildJourney({ origin: "云南昆明", jtype: "plant" }) }
+];
+DEFAULT.products.forEach(function (p) { /* journey 在 buildJourney 中已生成 */ });
+
+DEFAULT.news = [
+  { id: "n01", category: "通知", date: "2026-08-22", title: "秋收秋种农事提醒：抓好『三秋』生产", summary: "抓好秋收、秋种、秋管，确保颗粒归仓、应种尽种。",
+    full: "当前正值秋收秋种关键时期。各地要及时组织农机抢收，做好粮食烘干与晾晒；秋种地块趁墒播种，缺墒地区及时补浇出苗水。\n水稻田进入灌浆后期，宜保持 3-5 厘米浅水层，谨防断水过早导致千粒重下降；晚播地块注意防秋旱。\n请广大种植户密切关注气象信息，合理安排农时，做好田间巡查，确保『三秋』生产顺利开展。" },
+  { id: "n02", category: "政策公告", date: "2026-08-20", title: "关于进一步加强农产品质量安全追溯体系建设的通知", summary: "健全生产记录档案，实现质量可追溯、流向可追踪。",
+    full: "为进一步落实《农产品质量安全法》，现就加强追溯体系建设有关事项通知如下。\n一、全面推行生产主体备案与档案管理，做到『生产有记录、流向可追踪、信息可查询、质量可追溯』；\n二、深化『一物一码』赋码应用，重点品种实现二维码标识全覆盖，力争 2026 年底前追溯覆盖率提升至 96% 以上；\n三、加强跨部门数据共享，推动产地、检测、流通信息互联互通，及时处置问题产品。" },
+  { id: "n03", category: "行业新闻", date: "2026-08-18", title: "全国绿色优质农产品展销会本月底在杭州开幕", summary: "上千家绿色食品企业参展，集中展示优质农产品。",
+    full: "2026 全国绿色优质农产品展销会将于 8 月底在杭州国际博览中心开幕。\n本届展会设置粮油、果蔬、畜禽、水产、茶饮等专业展区，共有来自全国 30 余个产区的上千家绿色食品企业参展，集中展示绿色、有机、地标认证的优质农产品。\n展会期间还将举办产销对接会、绿色食品标准宣贯等活动，助力优质农产品出村进城。" },
+  { id: "n04", category: "通知", date: "2026-08-15", title: "系统升级公告：扫码检索模块新增摄像头识别功能", summary: "支持摄像头扫码识别，操作更便捷。",
+    full: "为进一步提升溯源查询体验，系统已完成扫码检索模块升级。\n本次升级新增摄像头扫码识别功能：用户点击『摄像头扫码』授权后，即可扫描包装上的二维码直接查询溯源信息，无需手工输入防伪码。\n同时优化了查询结果页的展示，全链路溯源信息按时间轴呈现，信息更直观。升级期间如遇异常，请及时联系客服。" },
+  { id: "n05", category: "政策公告", date: "2026-08-12", title: "农产品质量安全法实施配套办法公开征求意见", summary: "就配套管理办法向社会公开征求意见，期限一个月。",
+    full: "为做好《农产品质量安全法》贯彻实施，农业农村部门组织起草了相关配套管理办法，现向社会公开征求意见。\n征求意见稿重点对食用农产品承诺达标合格证制度、质量安全监测与信息发布、产地环境治理等内容作出细化规定。\n有关单位和社会公众可在 30 日内通过官方渠道反馈意见。" },
+  { id: "n06", category: "行业新闻", date: "2026-08-10", title: "多地共建优质农产品产销对接平台", summary: "产地直供、减少中间环节，助力农民增收。",
+    full: "近日，多个主产区联合电商与零售企业共建优质农产品产销对接平台。\n平台以『产地直供、标准分级、溯源可查』为原则，帮助优质农产品直接对接城市消费端，减少中间环节，提升溢价空间。\n首批已有数十个地理标志产品入驻，预计年内带动超千个合作社、家庭农场接入。" },
+  { id: "n07", category: "通知", date: "2026-08-05", title: "关于开展秋季产地环境监测的通知", summary: "对重点产区土壤、水源开展秋季采样监测。",
+    full: "为保障产地环境安全，将于 9 月上旬开展秋季产地环境监测工作。\n本次监测覆盖粮食、蔬菜、水果等重点产区，主要检测土壤重金属、农残残留及灌溉水质指标。\n各基地请配合做好样点布设与采样工作，监测结果将反馈至相关主体并作为质量安全评价依据。" },
+  { id: "n08", category: "政策公告", date: "2026-08-02", title: "农村一二三产业融合发展项目申报指南发布", summary: "支持农产品加工、冷链物流、品牌打造等项目建设。",
+    full: "2026 年度农村一二三产业融合发展项目申报指南已正式发布。\n重点支持农产品产地初加工、冷链物流仓储、区域公用品牌打造、农旅融合等项目，引导产业链向精深加工延伸。\n符合条件的主体可向所在地农业农村部门申报，中央财政将通过奖补方式给予支持。" },
+  { id: "n09", category: "行业新闻", date: "2026-07-30", title: "智慧农业物联网设备应用规模持续扩大", summary: "环境传感器、水肥一体机等设备加快普及。",
+    full: "随着智慧农业平台推广，物联网设备在田间应用规模持续扩大。\n环境温湿度传感器、土壤墒情监测仪、水肥一体化设备等逐渐成为规模化基地标配，数据实时上传至平台，辅助科学决策。\n业内专家表示，数字化管理正显著提升单产水平与资源利用效率。" },
+  { id: "n10", category: "通知", date: "2026-07-28", title: "有机认证年检工作安排", summary: "各获证主体请在规定时间内完成年度检查。",
+    full: "2026 年度有机产品认证年度检查工作已启动。\n各获证主体请按照认证机构安排，准备好投入品使用记录、生产日志等材料，配合完成现场检查与产品抽检。\n年度检查结果将直接影响证书有效性，请务必按时配合。" },
+  { id: "n11", category: "行业新闻", date: "2026-07-25", title: "优质粮油产业带建设提速", summary: "推进规模化、标准化、品牌化生产。",
+    full: "优质粮油产业带建设正加快推进，重点在东北、黄淮海等主产区打造规模化、标准化种植基地。\n通过良种推广、绿色生产、订单收购与品牌营销，提升粮油产品附加值与市场竞争力，带动农民持续增收。" },
+  { id: "n12", category: "政策公告", date: "2026-07-20", title: "食用农产品承诺达标合格证管理办法宣贯", summary: "推动合格证制度全面落地实施。",
+    full: "《食用农产品承诺达标合格证管理办法》已施行，各地正组织开展宣贯培训。\n办法要求生产企业、合作社对产品质量安全作出承诺并开具合格证，做到『承诺必检、带证上市』。\n管理部门将加强监督检查，推动合格证制度全面落地见效。" }
+];
+
+DEFAULT.kb = [
+  { id: "k01", category: "农事与节气", icon: "🌿", title: "二十四节气，农活安排的时间表", summary: "节气是古人总结的农时规律，到今天依然是安排农活的重要参考。",
+    content: "二十四节气是古人通过长期观察太阳周年运动，总结出的一套指导农事的时间体系，被誉为『中国的第五大发明』。\n从立春耕地备种、清明种瓜点豆，到处暑灌浆管水、白露秋管，每个节气都有对应的农事要点。如今节气与物候预报结合，依然能帮助种植户抢抓农时、趋利避害。\n建议生产者把节气历贴在田头，结合本地气候灵活安排播种、施肥、收获节奏。" },
+  { id: "k02", category: "农事与节气", icon: "🌞", title: "处暑到了，地里这些活要跟上", summary: "暑热渐消，水稻灌浆、秋菜播种两不误。",
+    content: "处暑意味着暑气渐消、昼夜温差加大，是水稻灌浆、秋菜播种的关键期。\n水稻方面：保持浅水层促灌浆，注意防治稻飞虱、稻瘟病，后期适时断水晒田；\n秋菜方面：萝卜、白菜陆续播种，播前整地施足底肥，苗期控水防徒长；\n果园方面：早熟品种抓紧采收，采后及时补施月子肥，为来年丰产打基础。" },
+  { id: "k03", category: "种植技术", icon: "🌾", title: "水稻从插秧到收割，都经历什么", summary: "一季稻大约四五个月，关键环节一个都不能少。",
+    content: "以东北单季稻为例，一条完整的生产链大致包括：育秧——4 月中旬浸种催芽，摆盘播种；插秧——5 月下旬栽插，浅水插秧利于返青；分蘖——6 月追施分蘖肥，晒田控蘖；孕穗拔节——7 月水肥并重；灌浆——8 月中下旬浅水灌浆，保粒重；收割——9 月底-10 月初，完熟后抢晴收获。\n每个环节都有明确的水肥与病虫管理要点，一环扣一环，才能保证产量与品质。" },
+  { id: "k04", category: "种植技术", icon: "🍎", title: "果园管理，功夫在平时", summary: "剪枝、疏果、套袋，环环相扣决定果品品质。",
+    content: "好果品是管出来的。以苹果为例：冬季修剪确定树形与负载；花期疏花、定果后疏果，控制产量提高品质；套袋防止病虫害与农药附着，成熟前摘袋促进转色；生长季结合叶面喷肥补钙补硼。\n采后还要及时清园、施基肥，为来年打好基础。果园管理重在平时积累，日拱一卒，功不唐捐。" },
+  { id: "k05", category: "绿色防控", icon: "🐞", title: "不打高毒农药，虫害也能治住", summary: "靠天敌、杀虫灯、生物制剂，绿色防控有办法。",
+    content: "绿色防控是以生态调控为核心的病虫害治理思路，主要有几个手段：\n一是农业防治——轮作倒茬、清洁田园、选用抗病品种；二是物理防治——安装杀虫灯、粘虫板、性诱捕器；三是生物防治——释放赤眼蜂、捕食螨等天敌，使用苏云金杆菌等生物制剂；四是科学用药——对症下药、按量使用，严格执行安全间隔期。\n绿色防控不仅保护环境，也降低了农残风险，是生产安全食品的必由之路。" },
+  { id: "k06", category: "认证科普", icon: "🏅", title: "有机、绿色、无公害，差别在哪", summary: "三种认证门槛不同，从低到高依次为无公害、绿色、有机。",
+    content: "从生产标准看，三者要求由低到高：\n无公害农产品——禁止使用高毒高残留农药，确保农残不超标，是最基础的准入要求；\n绿色食品——生产过程中限量使用化学投入品，强调产地环境与产品质量双重达标；\n有机食品——在整个生产过程中不使用化学合成农药、化肥、激素，要求最为严格。\n购买时可留意包装上的认证标识与编号，认准正规机构认证，吃得明白、吃得放心。" },
+  { id: "k07", category: "认证科普", icon: "📍", title: "溯源标签怎么读？看懂这四点", summary: "看清标识、编码、批次与查询入口，辨别真伪。",
+    content: "拿到一份农产品，扫码前不妨先看四点：\n一看标识——是否有绿色、有机、地标等认证图案；二看编码——溯源防伪码应为一串唯一编码，可在官方渠道查验；三看批次——同一批次的产品应具有对应的生产批次号；四看查询入口——正规溯源页应展示生产记录、检测报告等完整链路信息。\n本系统『一物一码』，扫码即可看到从田间到餐桌的全过程，信息透明可核验。" },
+  { id: "k08", category: "营养健康", icon: "🍚", title: "大米怎么挑？看产地看新鲜度", summary: "看产地、看胚芽、看碎米率，新鲜大米更好吃。",
+    content: "挑选大米可以从三个维度入手：\n看产地——名优产区气候土壤条件好，品质更有保障；看新鲜度——新米有自然米香，煮饭软糯回甘，陈米香气寡淡；看加工——留胚米营养更高，碎米率低的米口感更完整。\n大米应阴凉干燥密封存放，随吃随买，避免久放生虫变质。" },
+  { id: "k09", category: "营养健康", icon: "🥬", title: "蔬菜保鲜小妙招", summary: "分类存放、控温保湿，绿叶菜能多放好几天。",
+    content: "绿叶菜最怕失水萎蔫，保鲜要点是『控温、保湿、透气』：\n买回后先挑出黄叶烂叶，用微湿的厨房纸包住根部，装进保鲜袋留一点气口，冷藏可多放 3-5 天；\n根茎类如土豆、洋葱应放在阴凉通风处，避免发芽；\n瓜果类如西红柿、青椒不宜冷藏过久，常温存放风味更佳。\n按需少量购买、分类存放，是减少浪费的实用办法。" },
+  { id: "k10", category: "智慧农业", icon: "📡", title: "智慧农业平台都在管什么", summary: "环境监测、水肥管理、设备联动，一部手机看大棚。",
+    content: "智慧农业平台把分散的田间设备连成一张网，主要做三件事：\n一是环境监测——通过传感器实时采集温湿度、光照、土壤墒情数据；二是水肥管理——根据设定阈值自动开关灌溉、施肥设备；三是预警联动——温湿度异常时自动报警，甚至联动开启风机、卷帘。\n数据沉淀后还能辅助分析产量与成本，让『靠经验种地』变成『靠数据种地』。" },
+  { id: "k11", category: "智慧农业", icon: "🚁", title: "无人机打药，安全又省事", summary: "省工省时、雾化均匀，还能避免人药接触。",
+    content: "植保无人机正成为规模化农场的新标配。相比人工喷药，无人机打药优势明显：\n作业效率高，一小时可作业数十亩；雾化效果好，药液附着均匀；最重要的是人药分离，杜绝了人员中毒风险。\n使用时注意选择风力较小的时段，避开中午高温，并严格遵守农药安全间隔期。" },
+  { id: "k12", category: "食品安全", icon: "🧪", title: "农残快检怎么做", summary: "速测卡十几分钟出结果，快速筛查超不超标。",
+    content: "农残快速检测常用酶抑制率法：取少量样品剪碎，加入缓冲液振荡提取，滴在速测卡上反应 10-15 分钟，通过颜色变化判断是否超标。\n快检适合日常筛查，成本低、出结果快；对可疑样品再送实验室做定量检测确认。\n规模化基地建议建立『先检后售』制度，把好上市前的最后一道关。" },
+  { id: "k13", category: "食品安全", icon: "❄️", title: "冷链运输，温度到底多重要", summary: "全程冷链是生鲜品质的生命线，断链即掉价。",
+    content: "生鲜产品从离开产地到进入消费者手中，温度必须『不断链』：\n果蔬类冷藏运输，温度波动大会加速衰老与损耗；畜禽水产则需更低温度，谨防微生物滋生。\n本系统对接冷链车辆温湿度传感器，运输全程实时上报、异常自动预警，消费者扫码即可查看运输温度曲线。\n选生鲜时，优先选择全程冷链、链路可查的产品，品质更有保障。" },
+  { id: "k14", category: "农事与节气", icon: "🍂", title: "白露将至，秋管要点早准备", summary: "早晚凉、中午热，防露防病防落果。",
+    content: "白露节气昼夜温差进一步拉大，秋管进入关键阶段：\n大田——中晚稻注意保水养根、干湿交替，防倒伏；\n果园——早熟品种采收后及时追肥，晚熟品种注意疏果着色，防鸟防落果；\n蔬菜——秋季露地蔬菜做好雨后排水，防治霜霉病、蚜虫。\n早晚露水重，喷药作业宜选晴天上午露干后进行。" }
+];
+
+DEFAULT.facts = { todayScans: 2391, totalProducts: 124, traceBatches: 3348, certified: 96, passRate: 99.4 };
+DEFAULT.users = [
+  { u: "admin", n: "系统管理员", r: "管理员", d: "2026-03-01", s: "正常" },
+  { u: "user", n: "演示使用者", r: "使用者", d: "2026-03-01", s: "正常" },
+  { u: "zhangnong", n: "张师傅", r: "使用者", d: "2026-04-12", s: "正常" },
+  { u: "ligong", n: "李工", r: "使用者", d: "2026-05-03", s: "正常" },
+  { u: "wangjuan", n: "王姐", r: "使用者", d: "2026-06-20", s: "正常" },
+  { u: "test01", n: "测试账号", r: "使用者", d: "2026-07-15", s: "已停用" }
+];
+DEFAULT.posts = [
+  { a: "张师傅", t: "08-31 09:12", cat: "讨论", c: "处暑后这批晚稻开始灌浆，水位别放干，保持 3-5 厘米浅水层，后期再断水晒田。", lk: 32, rp: 8 },
+  { a: "李工", t: "08-30 21:40", cat: "分享", c: "分享下我们果园的套袋技巧：疏果后趁早套，袋口拧紧别让小虫钻进去，成熟前 10 天左右摘袋转色。", lk: 56, rp: 12 },
+  { a: "王姐", t: "08-30 18:05", cat: "求助", c: "求助：大棚西红柿最近叶片有点卷，是缺水还是肥大了？有经验的老师帮忙看看怎么调理。", lk: 9, rp: 21 },
+  { a: "陈师傅", t: "08-29 14:30", cat: "讨论", c: "秋菜播种正当时，萝卜、白菜记得先整地施底肥，底肥用发酵农家肥，苗期控制水分防徒长。", lk: 41, rp: 6 },
+  { a: "赵工", t: "08-29 09:15", cat: "分享", c: "用上智慧农业平台后，大棚温湿度手机随时看，报警还能自动开风机，省了不少心。", lk: 87, rp: 19 },
+  { a: "孙姐", t: "08-28 20:33", cat: "求助", c: "农家自产的土鸡蛋怎么保存最久？常温还是冰箱？大家有好的办法吗。", lk: 12, rp: 15 }
+];
+
+/* =========================================================
+   本地存储（演示数据持久化）
+   ========================================================= */
+var STORE_KEY = "agri-demo-v1";
+function loadState() {
+  try { var s = JSON.parse(localStorage.getItem(STORE_KEY)); return s && s.v === 1 ? s : null; } catch (e) { return null; }
+}
+var data = loadState() || JSON.parse(JSON.stringify(DEFAULT));
+function persist() { try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch (e) {} }
+
+/* 追踪批次（由产品生成，20 条） */
+var BATCHES = (function () {
+  var stages = ["田间生长", "采收分选", "加工包装", "冷链仓储", "在途冷链", "零售上架"];
+  var bases = ["五常基地", "恩施基地", "烟台基地", "安吉基地", "秦岭蜂场", "衡水基地", "赣州基地", "眉山基地", "阳澄湖基地", "庆元基地", "临安基地", "呼伦贝尔基地", "沁县基地", "昆明基地"];
+  var arr = [];
+  for (var i = 0; i < 20; i++) {
+    var p = data.products[i % data.products.length];
+    var st = stages[i % stages.length];
+    var cold = (st === "冷链仓储" || st === "在途冷链");
+    var temp = cold ? (i % 3 === 0 ? 2 : i % 3 === 1 ? 6 : -2) : (i % 3 === 0 ? 18 : i % 3 === 1 ? 15 : 10);
+    var humi = 45 + (i * 7) % 40;
+    var status = (i % 9 === 5) ? "warn" : "ok";
+    var r = seedRand(i * 97 + 13);
+    var hist = [];
+    for (var h = 0; h < 8; h++) {
+      hist.push({ t: pad2(6 + h) + ":00", temp: Math.round((temp + (r() - 0.5) * 6) * 10) / 10, humi: Math.round(humi + (r() - 0.5) * 8) });
+    }
+    arr.push({
+      id: "PC2026-00" + (i + 1), name: p.name, base: bases[i % bases.length],
+      stage: st, temp: temp, humi: humi, status: status,
+      updated: dayAgo(i % 5) + " " + pad2(8 + i % 12) + ":" + pad2((i * 13) % 60),
+      address: p.origin + " · " + (cold ? "冷链车 A-" + (i + 1) : "加工厂 2#车间"),
+      operator: OPERS[(i + 2) % OPERS.length],
+      note: cold ? "全程冷链，温度正常，已在平台备案" : "常规仓储，通风良好，定期巡检",
+      history: hist,
+      events: [
+        { t: dayAgo(0) + " 08:20", s: "扫码出库，装车发运" },
+        { t: dayAgo(1) + " 16:45", s: "质检复核通过，合格率 100%" },
+        { t: dayAgo(2) + " 10:30", s: "生产记录上传，批次归档" }
+      ]
+    });
+  }
+  return arr;
+})();
+
+/* 最近活跃（扫码记录） */
+var ACTIVITY = (function () {
+  var list = [];
+  for (var i = 0; i < 4; i++) {
+    var p = data.products[i];
+    list.push({ tag: "扫码", t: p.name + "（" + p.codes[0] + "）", d: dayAgo(i) + " " + pad2(9 + i) + ":" + pad2(20 + i * 11) });
+  }
+  return list;
+})();
+
+/* =========================================================
+   导航：顶部 Tab + 侧边栏 + 切换
+   ========================================================= */
+var PAGE_TITLES = { overview: "系统概览", kb: "农业百科", scan: "扫码检索", stats: "数据统计", news: "新闻公告",
+  products: "农产品介绍", track: "追踪监测", community: "用户交流", admin: "后台管理" };
+var TABS = [
+  { id: "overview", name: "系统概览" }, { id: "kb", name: "农业百科" }, { id: "scan", name: "扫码检索" },
+  { id: "stats", name: "数据统计" }, { id: "news", name: "新闻公告" }
+];
+var MENU = [
+  { name: "系统概览", ic: "overview", page: "overview" },
+  { name: "农产品介绍", ic: "products", page: "products" },
+  { name: "扫码检索", ic: "scan", page: "scan" },
+  { name: "追踪监测", ic: "track", page: "track" },
+  { name: "数据统计", ic: "stats", page: "stats" },
+  { name: "新闻公告", ic: "news", page: "news" },
+  { name: "农业百科", ic: "kb", page: "kb" },
+  { name: "用户交流", ic: "community", page: "community" },
+  { name: "后台管理", ic: "admin", page: "admin" }
+];
+var QUICK = [
+  { name: "扫码溯源", ic: "scan", page: "scan" },
+  { name: "浏览产品", ic: "products", page: "products" },
+  { name: "追踪监测", ic: "track", page: "track" },
+  { name: "数据统计", ic: "stats", page: "stats" }
+];
+
+function renderMenu() {
+  document.getElementById("menu").innerHTML = MENU.map(function (m) {
+    return '<button class="menu-item" data-page="' + m.page + '">' + '<span class="ic">' + icon(m.ic) + "</span>" + m.name + "</button>";
+  }).join("");
+}
+function renderTabs() {
+  document.getElementById("tabs").innerHTML = TABS.map(function (t) {
+    return '<button class="tab" data-page="' + t.id + '">' + t.name + "</button>";
+  }).join("");
+}
+function switchPage(page) {
+  document.querySelectorAll(".page").forEach(function (p) { p.classList.remove("active"); });
+  var el = document.getElementById("page-" + page);
+  if (el) el.classList.add("active");
+  document.getElementById("pageTitle").textContent = PAGE_TITLES[page] || "系统概览";
+  document.querySelectorAll(".tab").forEach(function (t) { t.classList.toggle("active", t.dataset.page === page); });
+  document.querySelectorAll(".menu-item").forEach(function (m) { m.classList.toggle("active", m.dataset.page === page); });
+}
+
+/* =========================================================
+   轻提示 + 弹窗
+   ========================================================= */
+var toastTimer = null;
+function showToast(msg) {
+  var t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2400);
+}
+function openModal(title, bodyHTML, footHTML) {
+  document.getElementById("modalTitle").textContent = title;
+  document.getElementById("modalBody").innerHTML = bodyHTML;
+  var foot = document.getElementById("modalFoot");
+  if (footHTML) { foot.innerHTML = footHTML; foot.style.display = "flex"; } else { foot.style.display = "none"; }
+  document.getElementById("modalOverlay").classList.add("show");
+}
+function closeModal() { document.getElementById("modalOverlay").classList.remove("show"); }
+
+/* =========================================================
+   实时：时钟 + 今日扫码滚动
+   ========================================================= */
+function renderClock() {
+  var d = new Date();
+  document.getElementById("topClock").textContent =
+    d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) + " 星期" + WEEK[d.getDay()] + " " +
+    pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds());
+}
+function startLive() {
+  renderClock();
+  setInterval(renderClock, 1000);
+  /* 今日扫码每 4-7 秒随机 +1~3，模拟实时增长 */
+  setInterval(function () {
+    data.facts.todayScans += 1 + Math.floor(Math.random() * 3);
+    var els = document.querySelectorAll(".live-scan");
+    for (var i = 0; i < els.length; i++) els[i].textContent = data.facts.todayScans.toLocaleString();
+    /* 滚动插入一条活跃记录 */
+    var act = document.getElementById("activity");
+    if (act && act.children.length) {
+      var p = data.products[Math.floor(Math.random() * data.products.length)];
+      var d = new Date();
+      var item = document.createElement("div");
+      item.className = "act-item";
+      item.innerHTML = '<span class="tag">扫码</span><span class="t">用户查询「' + p.name + '」（' + p.codes[0] + '）</span><span class="d">今天 ' + pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds()) + "</span>";
+      act.insertBefore(item, act.firstChild);
+      while (act.children.length > 5) act.removeChild(act.lastChild);
+    }
+  }, 4500);
+}
+
+/* =========================================================
+   页面一：系统概览
+   ========================================================= */
+function renderQuick() {
+  document.getElementById("quickGrid").innerHTML = QUICK.map(function (q) {
+    return '<div class="quick-item" data-page="' + q.page + '">' + '<span class="ic">' + icon(q.ic) + "</span><span>" + q.name + "</span></div>";
+  }).join("");
+}
+function renderRing() {
+  var f = data.facts;
+  document.getElementById("ringNum").textContent = f.passRate + "%";
+  var C = 2 * Math.PI * 58;
+  document.getElementById("passRing").setAttribute("stroke-dasharray", C.toFixed(1));
+  document.getElementById("passRing").setAttribute("stroke-dashoffset", (C * (1 - f.passRate / 100)).toFixed(1));
+  document.getElementById("ringSide").innerHTML =
+    '<div class="row"><span>认证覆盖率</span><b>' + f.certified + "%</b></div>" +
+    '<div class="row"><span>在库产品</span><b>' + f.totalProducts.toLocaleString() + " 种</b></div>" +
+    '<div class="row"><span>溯源批次</span><b>' + f.traceBatches.toLocaleString() + " 批</b></div>";
+}
+function renderOvNews() {
+  document.getElementById("ovNews").innerHTML = data.news.slice(0, 4).map(function (n) {
+    return '<li data-news="' + n.id + '"><span class="dot"></span><span class="cat"><span class="tag">' + n.category +
+      '</span></span><span class="t">' + n.title + '</span><span class="d">' + n.date + "</span></li>";
+  }).join("");
+}
+
+/* =========================================================
+   页面二：农业百科
+   ========================================================= */
+function kbCats() {
+  var seen = [], out = [];
+  data.kb.forEach(function (k) { if (seen.indexOf(k.category) < 0) { seen.push(k.category); out.push(k.category); } });
+  return out;
+}
+function renderKb() {
+  var cats = ["全部"].concat(kbCats());
+  document.getElementById("kbTags").innerHTML = cats.map(function (c, i) {
+    return '<span class="chip' + (i === 0 ? " active" : "") + '" data-cat="' + c + '">' + c + "</span>";
+  }).join("");
+  drawKb("全部");
+}
+function drawKb(cat) {
+  var list = cat === "全部" ? data.kb : data.kb.filter(function (k) { return k.category === cat; });
+  document.getElementById("kbGrid").innerHTML = list.map(function (k) {
+    return '<div class="card kb-card" data-kb="' + k.id + '">' +
+      '<h4>' + k.icon + "　" + k.title + "</h4><p>" + k.summary +
+      '</p><span class="kb-open">查看全文 ›</span><span class="tag">' + k.category + "</span></div>";
+  }).join("");
+}
+function openKb(id) {
+  var k = data.kb.filter(function (x) { return x.id === id; })[0];
+  if (!k) return;
+  var paras = k.content.split("\n").map(function (t) { return "<p>" + t + "</p>"; }).join("");
+  openModal("农业百科", '<div class="art-cat"><span class="tag gold">' + k.category + "</span><span style='font-size:26px'>" + k.icon + "</span></div>" +
+    '<h2 class="art-title">' + k.title + "</h2>" +
+    '<div class="art-meta">' + k.category + " · 溯源百科</div>" +
+    '<div class="art-body">' + paras + "</div>");
+}
+
+/* =========================================================
+   页面三：扫码检索（全产品全流程）
+   ========================================================= */
+function renderCodes() {
+  var codes = [];
+  data.products.forEach(function (p) { p.codes.forEach(function (c) { codes.push(c); }); });
+  document.getElementById("codes").innerHTML = codes.map(function (c) {
+    return '<button class="code" type="button">' + c + "</button>";
+  }).join("");
+}
+function findProduct(code) {
+  var hit = null;
+  data.products.forEach(function (p) { p.codes.forEach(function (c) { if (c === code) hit = p; }); });
+  return hit;
+}
+function renderScanEmpty() {
+  document.getElementById("scanResult").innerHTML =
+    '<div class="card"><div class="scan-empty"><div class="big">🔍</div>' +
+    '<p>输入溯源码或点击上方演示码，即可查看该产品的完整溯源链路</p></div></div>';
+}
+function queryScan(raw) {
+  var code = (raw || "").trim();
+  if (!code) { showToast("请先输入或点击一个演示溯源码"); return; }
+  var p = findProduct(code);
+  var box = document.getElementById("scanResult");
+  if (!p) {
+    box.innerHTML = '<div class="card"><div class="result-head"><h4>未找到该溯源码</h4><span class="status err">× 查询无结果</span></div>' +
+      '<p style="font-size:13px;color:var(--text-sub)">您查询的「' + code + '」暂未收录在本系统。请核对编码后重试，或联系 400 服务热线核实真伪。</p></div>';
+    showToast("未找到溯源码 " + code);
+    return;
+  }
+  var journey = p.journey.map(function (j, i) {
+    return '<div class="tl-item"><h5>' + j.stage + "</h5><div class='m'>" + j.date + " · " + j.loc + " · " + j.person + "</div><div class='m'>" + j.note + "</div></div>";
+  }).join("");
+  box.innerHTML = '<div class="card">' +
+    '<div class="result-head"><h4>' + p.emoji + " " + p.name + '</h4><span class="status">● 正品 · 溯源有效</span></div>' +
+    '<div class="result-meta">' +
+    '<span>溯源码：<b>' + code + "</b></span>" +
+    '<span>查询时间：<b>' + nowStr() + "</b></span>" +
+    '<span>产地：<b>' + p.origin + "</b></span>" +
+    '<span>品牌：<b>' + p.brand + "</b></span>" +
+    '<span>类别：<b>' + p.category + "</b></span>" +
+    '<span>规格：<b>' + p.price + "</b></span></div>" +
+    '<div class="result-tags">' + p.certs.map(function (c) { return '<span class="tag gold">' + c + "</span>"; }).join("") + "</div>" +
+    '<div class="card" style="box-shadow:none;padding:14px 16px;margin-bottom:16px;background:#fbfaf6"><p style="font-size:13px;color:var(--text-sub)">' + p.desc + "</p></div>" +
+    '<p class="code-label" style="margin-bottom:4px">全链路溯源（' + p.journey.length + " 个环节）</p>" +
+    '<div class="tl">' + journey + "</div>" +
+    "</div>";
+}
+function autoQuery(code) { queryScan(code); }
+
+/* =========================================================
+   页面四：数据统计（可交互）
+   ========================================================= */
+var TREND7 = [1231, 1520, 1837, 1640, 2010, 2260, 2391];
+var TREND7X = ["8/25", "8/26", "8/27", "8/28", "8/29", "8/30", "8/31"];
+var TREND30 = (function () {
+  var r = seedRand(20260801), a = [];
+  for (var i = 0; i < 29; i++) a.push(1500 + Math.round(r() * 1100));
+  a.push(2391);
+  return a;
+})();
+var TREND30X = (function () { var a = []; for (var i = 0; i < 30; i++) a.push("8/" + (i + 2)); return a; })();
+var CATS = [
+  { n: "粮油", v: 40, hot: true }, { n: "蔬菜", v: 35 }, { n: "水果", v: 30 }, { n: "杂粮", v: 25 },
+  { n: "茶饮", v: 20 }, { n: "禽蛋", v: 15 }, { n: "其他", v: 10 }
+];
+
+function renderStatsKpis() {
+  var f = data.facts;
+  var items = [
+    { ic: "scan", l: "今日扫码", v: f.todayScans.toLocaleString(), d: "+58.9%", up: true, w: "较昨日" },
+    { ic: "products", l: "在库产品", v: f.totalProducts.toLocaleString(), d: "+0.0%", up: false },
+    { ic: "stats", l: "溯源批次", v: f.traceBatches.toLocaleString(), d: "+0.0%", up: false },
+    { ic: "overview", l: "认证覆盖率", v: f.certified + "%", d: "+0.0%", up: false }
+  ];
+  document.getElementById("kpis").innerHTML = items.map(function (k) {
+    var d = k.up ? '<div class="d up">▲ ' + k.d + " <span style='color:#9aa59a'>" + (k.w || "") + "</span></div>" : '<div class="d flat">' + k.d + "</div>";
+    return '<div class="card kpi"><span class="ic">' + icon(k.ic) + "</span><div><div class='l'>" + k.l +
+      "</div><div class='v'>" + k.v + "</div>" + d + "</div></div>";
+  }).join("");
+}
+function renderTrend(range) {
+  var is30 = range === "30";
+  var vals = is30 ? TREND30 : TREND7, labels = is30 ? TREND30X : TREND7X;
+  var W = 560, H = 280, L = 42, R = 14, T = 14, B = 30;
+  var PW = W - L - R, PH = H - T - B;
+  var maxV = 3000;
+  for (var i = 0; i < vals.length; i++) if (vals[i] > maxV) maxV = vals[i];
+  var axisMax = Math.ceil(maxV / 1000) * 1000;
+  var pts = vals.map(function (v, i) {
+    return [(L + (i * PW) / (vals.length - 1)).toFixed(1), (T + ((axisMax - v) / axisMax) * PH).toFixed(1)];
+  });
+  var line = pts.map(function (p) { return p.join(","); }).join(" ");
+  var area = L + "," + (T + PH) + " " + line + " " + pts[pts.length - 1][0] + "," + (T + PH);
+  var grid = "";
+  for (var g = 0; g <= 3; g++) {
+    var vv = Math.round(axisMax * g / 3), y = T + ((axisMax - vv) / axisMax) * PH;
+    grid += '<line x1="' + L + '" y1="' + y.toFixed(1) + '" x2="' + (W - R) + '" y2="' + y.toFixed(1) + '" stroke="#e8e5de" stroke-width="1"/>';
+    grid += '<text x="' + (L - 8) + '" y="' + (y + 4).toFixed(1) + '" class="axis-label" text-anchor="end">' + vv.toLocaleString() + "</text>";
+  }
+  var xl = labels.map(function (x, i) {
+    return '<text x="' + pts[i][0] + '" y="' + (H - 8) + '" class="axis-label" text-anchor="middle">' + x + "</text>";
+  }).join("");
+  var dots = pts.map(function (p) {
+    return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="3.4" fill="#1a4d2e" stroke="#fff" stroke-width="1.4"/>';
+  }).join("");
+  var col = PW / (vals.length - 1);
+  var hits = pts.map(function (p, i) {
+    return '<rect class="hit" data-i="' + i + '" x="' + (p[0] - col / 2) + '" y="0" width="' + col + '" height="' + H + '" fill="transparent"/>';
+  }).join("");
+  document.getElementById("trendChart").innerHTML =
+    '<polygon points="' + area + '" fill="#eef1e9" />' +
+    '<polyline points="' + line + '" fill="none" stroke="#1a4d2e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+    grid + xl + dots + hits;
+  /* hover 提示 */
+  var tip = document.getElementById("trendTip");
+  var svgEl = document.getElementById("trendChart");
+  svgEl.querySelectorAll(".hit").forEach(function (h) {
+    h.addEventListener("mouseenter", function () {
+      var i = +h.dataset.i;
+      var p = pts[i];
+      tip.innerHTML = labels[i] + "　扫码 <b>" + vals[i].toLocaleString() + "</b> 次";
+      tip.style.left = (p[0] / W * 100) + "%";
+      tip.style.top = (p[1] / H * 100) + "%";
+      tip.classList.add("show");
+    });
+    h.addEventListener("mouseleave", function () { tip.classList.remove("show"); });
+    h.addEventListener("click", function () {
+      var i = +h.dataset.i;
+      showToast(labels[i] + " 扫码 " + vals[i].toLocaleString() + " 次");
+    });
+  });
+}
+function renderBars() {
+  document.getElementById("barChart").innerHTML = CATS.map(function (c) {
+    return '<div class="bar-row"><span class="bar-name">' + c.n + "</span>" +
+      '<div class="bar-track"><div class="bar-fill' + (c.hot ? " hot" : "") + '" data-cat="' + c.n + '" style="width:' + (c.v / 40 * 100) + '%"></div></div>' +
+      '<span class="bar-val">' + c.v + "</span></div>";
+  }).join("");
+}
+function showCatDetail(cat) {
+  var list;
+  if (cat === "其他") list = data.products.filter(function (p) { return ["粮油", "蔬菜", "水果", "杂粮", "茶饮", "禽蛋"].indexOf(p.category) < 0; });
+  else list = data.products.filter(function (p) { return p.category === cat; });
+  var rows = list.length
+    ? list.map(function (p) { return '<div class="act-item"><span class="tag gold">' + p.category + '</span><span class="t">' + p.emoji + " " + p.name + " · " + p.brand + "</span><span class='d'>" + p.price + "</span></div>"; }).join("")
+    : '<p class="empty">「' + cat + '」暂无陈列样本，请前往农产品介绍页浏览</p>';
+  var box = document.getElementById("catDetail");
+  box.style.display = "block";
+  box.innerHTML = '<div class="card-head"><h3>「' + cat + '」在库样本</h3><span class="sub">点击品类条形切换</span></div>' +
+    '<div class="act-list">' + rows + "</div>";
+}
+function renderActivity() {
+  document.getElementById("activity").innerHTML = ACTIVITY.map(function (a) {
+    return '<div class="act-item"><span class="tag">' + a.tag + '</span><span class="t">' + a.t + '</span><span class="d">' + a.d + "</span></div>";
+  }).join("");
+}
+function renderStats() {
+  renderStatsKpis();
+  renderTrend("7");
+  renderBars();
+  renderActivity();
+}
+
+/* =========================================================
+   页面五：新闻公告
+   ========================================================= */
+function newsCats() {
+  var seen = [], out = [];
+  data.news.forEach(function (n) { if (seen.indexOf(n.category) < 0) { seen.push(n.category); out.push(n.category); } });
+  return out;
+}
+function renderNews() {
+  var cats = ["全部"].concat(newsCats());
+  document.getElementById("newsTags").innerHTML = cats.map(function (c, i) {
+    return '<span class="chip' + (i === 0 ? " active" : "") + '" data-cat="' + c + '">' + c + "</span>";
+  }).join("");
+  drawNews("全部");
+}
+function drawNews(cat) {
+  var list = cat === "全部" ? data.news : data.news.filter(function (n) { return n.category === cat; });
+  document.getElementById("newsList").innerHTML = list.map(function (n) {
+    return '<li data-news="' + n.id + '"><span class="dot"></span><span class="d">' + n.date + '</span><span class="cat"><span class="tag">' +
+      n.category + '</span></span><span class="t">' + n.title + "</span></li>";
+  }).join("");
+}
+function openNews(id) {
+  var n = data.news.filter(function (x) { return x.id === id; })[0];
+  if (!n) return;
+  var paras = n.full.split("\n").map(function (t) { return "<p>" + t + "</p>"; }).join("");
+  openModal("新闻公告", '<div class="art-cat"><span class="tag gold">' + n.category + "</span><span style='font-size:12px;color:var(--text-sub)'>" + n.date + "</span></div>" +
+    '<h2 class="art-title">' + n.title + "</h2>" +
+    '<div class="art-body">' + paras + "</div>");
+}
+
+/* =========================================================
+   页面六：农产品介绍
+   ========================================================= */
+function pcCats() {
+  var seen = [], out = [];
+  data.products.forEach(function (p) { if (seen.indexOf(p.category) < 0) { seen.push(p.category); out.push(p.category); } });
+  return out;
+}
+function renderProducts() {
+  var cats = ["全部"].concat(pcCats());
+  document.getElementById("pcTags").innerHTML = cats.map(function (c, i) {
+    return '<span class="chip' + (i === 0 ? " active" : "") + '" data-cat="' + c + '">' + c + "</span>";
+  }).join("");
+  drawProducts("全部");
+}
+function drawProducts(cat) {
+  var list = cat === "全部" ? data.products : data.products.filter(function (p) { return p.category === cat; });
+  document.getElementById("pcGrid").innerHTML = list.map(function (p) {
+    return '<div class="card pc-card">' +
+      '<div class="pc-thumb" style="background:' + p.color + '">' + p.emoji + "</div>" +
+      '<div class="pc-main">' +
+      '<div class="pc-head"><h4>' + p.name + '</h4><span class="tag">' + p.category + "</span></div>" +
+      '<div class="pc-meta">产地：<b>' + p.origin + '</b>　品牌：<b>' + p.brand + "</b>　" + p.price + "</div>" +
+      '<div class="pc-certs">' + p.certs.map(function (c) { return '<span class="tag gold">' + c + "</span>"; }).join("") + "</div>" +
+      '<div class="pc-feat">' + p.features.join(" · ") + "</div>" +
+      '<div class="pc-foot"><span class="pc-trace" data-code="' + p.codes[0] + '">查看溯源 ›</span></div>' +
+      "</div></div>";
+  }).join("");
+}
+
+/* =========================================================
+   页面七：追踪监测
+   ========================================================= */
+function renderTrackKpis() {
+  var warnCount = BATCHES.filter(function (b) { return b.status === "warn"; }).length;
+  document.getElementById("tkKpis").innerHTML = [
+    { ic: "track", l: "在产溯源批次", v: data.facts.traceBatches.toLocaleString() },
+    { ic: "products", l: "在途冷链车辆", v: "128" },
+    { ic: "overview", l: "传感器在线率", v: "98.2%" },
+    { ic: "scan", l: "今日质量预警", v: String(warnCount), vStyle: "color:var(--gold-dark)", d: warnCount + " 批预警处理中", up: false }
+  ].map(function (it) {
+    var d = it.d ? (it.up ? '<div class="d up">▲ ' + it.d + "</div>" : '<div class="d flat">' + it.d + "</div>") : "";
+    var vs = it.vStyle ? ' style="' + it.vStyle + '"' : "";
+    return '<div class="card kpi"><span class="ic">' + icon(it.ic) + "</span><div><div class='l'>" + it.l +
+      "</div><div class='v'" + vs + ">" + it.v + "</div>" + d + "</div></div>";
+  }).join("");
+}
+function renderTrack() {
+  renderTrackKpis();
+  var cls = { ok: "tk-ok", warn: "tk-warn" }, lab = { ok: "正常", warn: "预警" };
+  document.getElementById("tkRows").innerHTML = BATCHES.map(function (b) {
+    return '<tr class="tk-row" data-id="' + b.id + '"><td>' + b.id + "</td><td>" + b.name + "</td><td>" + b.base +
+      "</td><td>" + b.stage + "</td><td>" + b.temp + "℃</td><td>" + b.humi + '%</td><td><span class="tk-status ' + cls[b.status] + '"><i></i>' + lab[b.status] + "</span></td></tr>";
+  }).join("");
+  var bases = [
+    { n: "浙江安吉基地", v: 99 }, { n: "黑龙江五常基地", v: 98 },
+    { n: "山东烟台基地", v: 97 }, { n: "湖北恩施基地", v: 96 }, { n: "四川眉山基地", v: 95 }
+  ];
+  document.getElementById("tkBase").innerHTML = bases.map(function (b, i) {
+    return '<div class="bar-row"><span class="bar-name">' + b.n + '</span><div class="bar-track"><div class="bar-fill' +
+      (i === 0 ? " hot" : "") + '" style="width:' + b.v + '%"></div></div><span class="bar-val">' + b.v + "%</span></div>";
+  }).join("");
+}
+function miniChart(hist) {
+  var W = 460, H = 120, L = 26, R = 10, T = 8, B = 18;
+  var PW = W - L - R, PH = H - T - B;
+  var temps = hist.map(function (h) { return h.temp; });
+  var min = Math.min.apply(null, temps), max = Math.max.apply(null, temps);
+  var span = (max - min) || 1;
+  var pts = hist.map(function (h, i) {
+    return [(L + i * PW / (hist.length - 1)).toFixed(1), (T + ((max - h.temp) / span) * PH).toFixed(1)];
+  });
+  var line = pts.map(function (p) { return p.join(","); }).join(" ");
+  var xl = hist.map(function (h, i) { return '<text x="' + pts[i][0] + '" y="' + (H - 4) + '" class="axis-label" text-anchor="middle">' + h.t.replace(":00", "") + "</text>"; }).join("");
+  var dots = pts.map(function (p, i) {
+    return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="2.6" fill="#1a4d2e" stroke="#fff" stroke-width="1"/>';
+  }).join("");
+  return '<svg viewBox="0 0 ' + W + " " + H + '" width="100%" style="display:block">' +
+    '<polyline points="' + line + '" fill="none" stroke="#1a4d2e" stroke-width="2"/>' + xl + dots + "</svg>";
+}
+function openBatch(id) {
+  var b = BATCHES.filter(function (x) { return x.id === id; })[0];
+  if (!b) return;
+  var avg = 0; b.history.forEach(function (h) { avg += h.temp; });
+  avg = Math.round(avg / b.history.length * 10) / 10;
+  var cls = b.status === "warn" ? "status warn" : "status", lab = b.status === "warn" ? "● 温度预警" : "● 正常在产";
+  var evts = b.events.map(function (e) { return "<li>" + e.t + "　" + e.s + "</li>"; }).join("");
+  openModal("批次详情 · " + b.id,
+    '<div class="result-head"><h4>' + b.name + '</h4><span class="' + cls + '">' + lab + "</span></div>" +
+    '<div class="dt-grid">' +
+    '<span>生产基地　<b>' + b.base + "</b></span>" +
+    '<span>当前环节　<b>' + b.stage + "</b></span>" +
+    '<span>负责人　<b>' + b.operator + "</b></span>" +
+    '<span>更新时间　<b>' + b.updated + "</b></span>" +
+    '<span style="grid-column:1/-1">当前位置　<b>' + b.address + "</b></span>" +
+    '<span style="grid-column:1/-1">备注　<b>' + b.note + "</b></span></div>" +
+    '<div class="dt-chart"><p class="code-label" style="margin-bottom:4px">近 24 小时温度曲线（单位 ℃）</p>' +
+    miniChart(b.history) +
+    '<div class="dt-legend"><span><i style="background:#1a4d2e"></i>环境温度</span></div></div>' +
+    '<div class="dt-stats">平均温度 <b>' + avg + "℃</b> · 当前温度 <b>" + b.temp + "℃</b> · 当前湿度 <b>" + b.humi + "%</b></div>" +
+    '<p class="code-label" style="margin-bottom:4px">批次事件日志</p><ul class="dt-events">' + evts + "</ul>");
+}
+
+/* =========================================================
+   页面八：用户交流
+   ========================================================= */
+function renderCommunity() {
+  var cats = ["全部", "讨论", "分享", "求助"];
+  document.getElementById("cmTags").innerHTML = cats.map(function (c, i) {
+    return '<span class="chip' + (i === 0 ? " active" : "") + '" data-cat="' + c + '">' + c + "</span>";
+  }).join("");
+  drawPosts("全部");
+}
+function drawPosts(cat) {
+  var list = cat === "全部" ? data.posts : data.posts.filter(function (p) { return p.cat === cat; });
+  document.getElementById("postList").innerHTML = list.map(function (p, idx) {
+    return '<div class="post" data-pidx="' + idx + '"><div class="post-avatar">' + p.a.charAt(0) +
+      '</div><div class="post-main"><div class="post-head"><span class="post-author">' + p.a +
+      '</span><span class="tag">' + p.cat + '</span><span class="post-time">' + p.t + "</span></div>" +
+      '<div class="post-body">' + p.c + '</div><div class="post-actions"><span class="lk">赞 · ' + p.lk +
+      '</span><span class="rp">回复 · ' + p.rp + '</span><span class="sh">分享</span></div></div></div>';
+  }).join("");
+}
+
+/* =========================================================
+   页面九：后台管理（可编辑）
+   ========================================================= */
+var ADM_TABS = [{ id: "overview", name: "统计设置" }, { id: "products", name: "产品管理" }, { id: "content", name: "内容管理" }, { id: "users", name: "用户管理" }];
+var admCur = "overview";
+function renderAdminTabs() {
+  document.getElementById("admTabs").innerHTML = ADM_TABS.map(function (t) {
+    return '<span class="chip' + (admCur === t.id ? " active" : "") + '" data-tab="' + t.id + '">' + t.name + "</span>";
+  }).join("");
+}
+function renderAdmin() {
+  renderAdminTabs();
+  if (admCur === "overview") renderAdmOverview();
+  else if (admCur === "products") renderAdmProducts();
+  else if (admCur === "content") renderAdmContent();
+  else renderAdmUsers();
+}
+function renderAdmOverview() {
+  var f = data.facts;
+  document.getElementById("admPanel").innerHTML =
+    '<div class="card"><div class="card-head"><h3>产业事实设置</h3><span class="sub">保存后实时同步到概览与统计页</span></div>' +
+    '<div class="form-grid">' +
+    '<div class="form-row"><label class="form-label">今日扫码（次）</label><input class="form-input" id="f_todayScans" type="number" value="' + f.todayScans + '" /></div>' +
+    '<div class="form-row"><label class="form-label">在库产品（种）</label><input class="form-input" id="f_totalProducts" type="number" value="' + f.totalProducts + '" /></div>' +
+    '<div class="form-row"><label class="form-label">溯源批次（批）</label><input class="form-input" id="f_traceBatches" type="number" value="' + f.traceBatches + '" /></div>' +
+    '<div class="form-row"><label class="form-label">认证覆盖率（%）</label><input class="form-input" id="f_certified" type="number" value="' + f.certified + '" /></div>' +
+    '<div class="form-row"><label class="form-label">抽检合格率（%）</label><input class="form-input" id="f_passRate" type="number" step="0.1" value="' + f.passRate + '" /></div>' +
+    '<div class="form-row"><label class="form-label">较昨日增幅（%）</label><input class="form-input" id="f_growth" type="text" value="+58.9%" /></div>' +
+    "</div>" +
+    '<div class="adm-bar"><button class="btn btn-outline" id="admReset">恢复默认数据</button><button class="btn btn-solid" id="admSaveFacts">保存全部设置</button></div></div>';
+}
+function saveFacts() {
+  function num(id) { return parseFloat(document.getElementById(id).value) || 0; }
+  data.facts.todayScans = Math.round(num("f_todayScans"));
+  data.facts.totalProducts = Math.round(num("f_totalProducts"));
+  data.facts.traceBatches = Math.round(num("f_traceBatches"));
+  data.facts.certified = Math.round(num("f_certified"));
+  data.facts.passRate = num("f_passRate");
+  persist();
+  renderRing(); renderOvNews(); renderStats(); renderTrack();
+  renderAdmOverview();
+  showToast("已保存，数据已同步到概览 / 统计 / 追踪页");
+}
+function renderAdmProducts() {
+  document.getElementById("admPanel").innerHTML =
+    '<div class="card"><div class="card-head"><h3>产品管理</h3><span class="sub">共 ' + data.products.length + ' 款 · 点击编辑</span></div>' +
+    '<div class="adm-note">编辑保存后将同步更新「农产品介绍」与「扫码检索」展示。</div>' +
+    '<table class="adm-table"><thead><tr><th>产品</th><th>类别</th><th>品牌</th><th>产地</th><th>规格 / 价格</th><th>操作</th></tr></thead><tbody>' +
+    data.products.map(function (p, i) {
+      return "<tr><td>" + p.emoji + " " + p.name + "</td><td>" + p.category + "</td><td>" + p.brand + "</td><td>" + p.origin +
+        "</td><td>" + p.price + '</td><td><span class="act" data-edit="' + i + '">编辑</span></td></tr>';
+    }).join("") + "</tbody></table></div>";
+}
+function editProductModal(i) {
+  var p = data.products[i];
+  openModal("编辑产品 · " + p.name,
+    '<div class="form-grid">' +
+    '<div class="form-row"><label class="form-label">产品名称</label><input class="form-input" id="e_name" value="' + p.name + '" /></div>' +
+    '<div class="form-row"><label class="form-label">品类</label><select class="form-select" id="e_category">' +
+    ["粮油", "禽蛋", "水果", "茶饮", "蜂产品", "蔬菜", "肉类", "水产", "菌菇", "坚果", "乳品", "杂粮"].map(function (c) {
+      return '<option' + (p.category === c ? " selected" : "") + ">" + c + "</option>";
+    }).join("") + "</select></div>" +
+    '<div class="form-row"><label class="form-label">品牌</label><input class="form-input" id="e_brand" value="' + p.brand + '" /></div>' +
+    '<div class="form-row"><label class="form-label">产地</label><input class="form-input" id="e_origin" value="' + p.origin + '" /></div>' +
+    '<div class="form-row" style="grid-column:1/-1"><label class="form-label">规格 / 价格</label><input class="form-input" id="e_price" value="' + p.price + '" /></div>' +
+    '<div class="form-row" style="grid-column:1/-1"><label class="form-label">产品简介</label><textarea class="form-textarea" id="e_desc">' + p.desc + "</textarea></div>" +
+    "</div>",
+    '<button class="btn btn-outline" id="mCancel">取消</button><button class="btn btn-solid" id="mSaveProduct">保存</button>');
+  document.getElementById("mCancel").onclick = closeModal;
+  document.getElementById("mSaveProduct").onclick = function () {
+    p.name = document.getElementById("e_name").value.trim() || p.name;
+    p.category = document.getElementById("e_category").value;
+    p.brand = document.getElementById("e_brand").value.trim() || p.brand;
+    p.origin = document.getElementById("e_origin").value.trim() || p.origin;
+    p.price = document.getElementById("e_price").value.trim() || p.price;
+    p.desc = document.getElementById("e_desc").value.trim() || p.desc;
+    persist();
+    renderProducts(); renderAdmProducts(); renderCodes(); renderOvNews();
+    closeModal();
+    showToast("产品已更新并保存");
+  };
+}
+function renderAdmContent() {
+  var nList = data.news.map(function (n, i) {
+    return "<tr><td>" + n.date + "</td><td><span class='tag'>" + n.category + "</span></td><td>" + n.title +
+      '</td><td><span class="act" data-editnews="' + i + '">编辑</span></td></tr>';
+  }).join("");
+  var kList = data.kb.map(function (k, i) {
+    return "<tr><td>" + k.icon + "</td><td><span class='tag'>" + k.category + "</span></td><td>" + k.title +
+      '</td><td><span class="act" data-editkb="' + i + '">编辑</span></td></tr>';
+  }).join("");
+  document.getElementById("admPanel").innerHTML =
+    '<div class="card"><div class="card-head"><h3>新闻公告管理</h3><span class="sub">' + data.news.length + ' 条</span></div>' +
+    '<table class="adm-table"><thead><tr><th>日期</th><th>分类</th><th>标题</th><th>操作</th></tr></thead><tbody>' + nList + "</tbody></table></div>" +
+    '<div class="card"><div class="card-head"><h3>农业百科管理</h3><span class="sub">' + data.kb.length + ' 篇</span></div>' +
+    '<table class="adm-table"><thead><tr><th></th><th>分类</th><th>标题</th><th>操作</th></tr></thead><tbody>' + kList + "</tbody></table></div>";
+}
+function editNewsModal(i) {
+  var n = data.news[i];
+  openModal("编辑新闻 · " + n.title,
+    '<div class="form-row"><label class="form-label">标题</label><input class="form-input" id="e_ntitle" value="' + n.title + '" /></div>' +
+    '<div class="form-grid">' +
+    '<div class="form-row"><label class="form-label">分类</label><select class="form-select" id="e_ncat">' +
+    ["通知", "政策公告", "行业新闻"].map(function (c) { return '<option' + (n.category === c ? " selected" : "") + ">" + c + "</option>"; }).join("") +
+    '</select></div>' +
+    '<div class="form-row"><label class="form-label">日期</label><input class="form-input" id="e_ndate" value="' + n.date + '" /></div>' +
+    "</div>" +
+    '<div class="form-row"><label class="form-label">正文（换行分段）</label><textarea class="form-textarea" id="e_nfull">' + n.full + "</textarea></div>",
+    '<button class="btn btn-outline" id="mCancel">取消</button><button class="btn btn-solid" id="mSaveNews">保存</button>');
+  document.getElementById("mCancel").onclick = closeModal;
+  document.getElementById("mSaveNews").onclick = function () {
+    n.title = document.getElementById("e_ntitle").value.trim() || n.title;
+    n.category = document.getElementById("e_ncat").value;
+    n.date = document.getElementById("e_ndate").value.trim() || n.date;
+    n.full = document.getElementById("e_nfull").value.trim() || n.full;
+    n.summary = n.full.split("\n")[0].slice(0, 30) + "…";
+    persist();
+    renderNews(); renderOvNews(); renderAdmContent();
+    closeModal();
+    showToast("新闻已更新并保存");
+  };
+}
+function editKbModal(i) {
+  var k = data.kb[i];
+  openModal("编辑百科 · " + k.title,
+    '<div class="form-row"><label class="form-label">标题</label><input class="form-input" id="e_ktitle" value="' + k.title + '" /></div>' +
+    '<div class="form-grid">' +
+    '<div class="form-row"><label class="form-label">分类</label><select class="form-select" id="e_kcat">' +
+    kbCats().map(function (c) { return '<option' + (k.category === c ? " selected" : "") + ">" + c + "</option>"; }).join("") +
+    '</select></div>' +
+    '<div class="form-row"><label class="form-label">图标</label><input class="form-input" id="e_kicon" value="' + k.icon + '" /></div>' +
+    "</div>" +
+    '<div class="form-row"><label class="form-label">正文（换行分段）</label><textarea class="form-textarea" id="e_kfull">' + k.content + "</textarea></div>",
+    '<button class="btn btn-outline" id="mCancel">取消</button><button class="btn btn-solid" id="mSaveKb">保存</button>');
+  document.getElementById("mCancel").onclick = closeModal;
+  document.getElementById("mSaveKb").onclick = function () {
+    k.title = document.getElementById("e_ktitle").value.trim() || k.title;
+    k.category = document.getElementById("e_kcat").value;
+    k.icon = document.getElementById("e_kicon").value.trim() || k.icon;
+    k.content = document.getElementById("e_kfull").value.trim() || k.content;
+    k.summary = k.content.split("\n")[0].slice(0, 30) + "…";
+    persist();
+    renderKb(); renderAdmContent();
+    closeModal();
+    showToast("百科已更新并保存");
+  };
+}
+function renderAdmUsers() {
+  document.getElementById("admPanel").innerHTML =
+    '<div class="card"><div class="card-head"><h3>用户管理</h3><span class="sub">共 ' + data.users.length + ' 位</span></div>' +
+    '<div class="form-grid" style="align-items:end">' +
+    '<div class="form-row"><label class="form-label">用户名</label><input class="form-input" id="nu_name" placeholder="如 zhangnong" /></div>' +
+    '<div class="form-row"><label class="form-label">昵称</label><input class="form-input" id="nu_nick" placeholder="如 张师傅" /></div>' +
+    '<div class="form-row"><label class="form-label">角色</label><select class="form-select" id="nu_role"><option>使用者</option><option>管理员</option></select></div>' +
+    '<div class="form-row"><button class="btn btn-solid" id="nu_add">添加用户</button></div></div>' +
+    '<table class="adm-table" style="margin-top:10px"><thead><tr><th>用户名</th><th>昵称</th><th>角色</th><th>注册时间</th><th>状态</th><th>操作</th></tr></thead><tbody>' +
+    data.users.map(function (u, i) {
+      var rCls = u.r === "管理员" ? "role-admin" : "role-user";
+      var sCls = u.s === "正常" ? "color:#2f7a44" : "color:#9aa59a";
+      return "<tr><td>" + u.u + "</td><td>" + u.n + '</td><td><span class="role-tag ' + rCls + '">' + u.r + "</span></td><td>" + u.d +
+        "</td><td style='" + sCls + "'>" + u.s + '</td><td><span class="act" data-trole="' + i + '">' + (u.r === "管理员" ? "设为使用者" : "设为管理员") +
+        '</span><span class="act" data-tstatus="' + i + '">' + (u.s === "正常" ? "停用" : "启用") +
+        '</span><span class="act danger" data-deluser="' + i + '">删除</span></td></tr>';
+    }).join("") + "</tbody></table></div>";
+  document.getElementById("nu_add").onclick = function () {
+    var name = document.getElementById("nu_name").value.trim();
+    var nick = document.getElementById("nu_nick").value.trim();
+    if (!name) { showToast("请输入用户名"); return; }
+    data.users.push({ u: name, n: nick || name, r: document.getElementById("nu_role").value, d: "2026-08-31", s: "正常" });
+    persist(); renderAdmUsers();
+    showToast("用户「" + name + "」已添加");
+  };
+}
+function resetAll() {
+  if (!confirm("确定恢复为默认演示数据？当前本地修改将丢失。")) return;
+  try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+  location.reload();
+}
+
+/* =========================================================
+   初始化 + 事件绑定
+   ========================================================= */
+document.addEventListener("DOMContentLoaded", function () {
+  renderMenu(); renderTabs(); renderQuick();
+  renderRing(); renderOvNews();
+  renderKb();
+  renderCodes(); renderScanEmpty();
+  renderStats();
+  renderNews();
+  renderProducts();
+  renderTrack();
+  renderCommunity();
+  renderAdmin();
+  startLive();
+
+  document.getElementById("liveScan").textContent = data.facts.todayScans.toLocaleString();
+
+  /* 顶部 Tab */
+  document.querySelectorAll(".tab").forEach(function (t) {
+    t.addEventListener("click", function () { switchPage(t.dataset.page); });
+  });
+  /* 侧边栏菜单 */
+  document.querySelectorAll(".menu-item").forEach(function (m) {
+    m.addEventListener("click", function () { switchPage(m.dataset.page); });
+  });
+  /* 快速入口 */
+  document.querySelectorAll(".quick-item").forEach(function (q) {
+    q.addEventListener("click", function () { switchPage(q.dataset.page); });
+  });
+  /* 环形 → 统计页 */
+  document.getElementById("ringBox").addEventListener("click", function () { switchPage("stats"); });
+  /* 概览公告「更多」 */
+  document.querySelectorAll(".more[data-page]").forEach(function (a) {
+    a.addEventListener("click", function () { switchPage(a.dataset.page); });
+  });
+  /* 弹窗关闭 */
+  document.getElementById("modalClose").onclick = closeModal;
+  document.getElementById("modalOverlay").addEventListener("click", function (e) {
+    if (e.target === this) closeModal();
+  });
+
+  /* 百科 / 新闻分类筛选 */
+  function bindChips(id, draw) {
+    document.querySelectorAll("#" + id + " .chip").forEach(function (c) {
+      c.addEventListener("click", function () {
+        document.querySelectorAll("#" + id + " .chip").forEach(function (x) { x.classList.remove("active"); });
+        c.classList.add("active");
+        draw(c.dataset.cat);
+      });
+    });
+  }
+  bindChips("kbTags", drawKb);
+  bindChips("newsTags", drawNews);
+  bindChips("cmTags", drawPosts);
+  bindChips("pcTags", drawProducts);
+
+  /* 趋势 7/30 切换 */
+  document.querySelectorAll(".range-toggle .chip").forEach(function (c) {
+    c.addEventListener("click", function () {
+      document.querySelectorAll(".range-toggle .chip").forEach(function (x) { x.classList.remove("active"); });
+      c.classList.add("active");
+      renderTrend(c.dataset.range);
+    });
+  });
+  /* 品类条形点击 → 明细 */
+  document.getElementById("barChart").addEventListener("click", function (e) {
+    var f = e.target.closest(".bar-fill");
+    if (f) showCatDetail(f.dataset.cat);
+  });
+
+  /* 百科卡片 / 新闻条目 / 概览公告 → 详情弹窗 */
+  document.getElementById("kbGrid").addEventListener("click", function (e) {
+    var c = e.target.closest(".kb-card"); if (c) openKb(c.dataset.kb);
+  });
+  document.getElementById("newsList").addEventListener("click", function (e) {
+    var li = e.target.closest("li[data-news]"); if (li) openNews(li.dataset.news);
+  });
+  document.getElementById("ovNews").addEventListener("click", function (e) {
+    var li = e.target.closest("li[data-news]"); if (li) openNews(li.dataset.news);
+  });
+
+  /* 扫码 */
+  document.querySelectorAll(".code").forEach(function (c) {
+    c.addEventListener("click", function () {
+      document.getElementById("scanInput").value = c.textContent.trim();
+      queryScan(c.textContent.trim());
+    });
+  });
+  document.getElementById("scanBtn").addEventListener("click", function () {
+    queryScan(document.getElementById("scanInput").value);
+  });
+  document.getElementById("scanInput").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") queryScan(this.value);
+  });
+  document.getElementById("cameraBtn").addEventListener("click", function () {
+    showToast("摄像头扫码为演示按钮，实际系统将调用设备摄像头");
+  });
+
+  /* 产品卡「查看溯源」→ 扫码页并直接查询 */
+  document.getElementById("pcGrid").addEventListener("click", function (e) {
+    var t = e.target.closest(".pc-trace");
+    if (!t) return;
+    switchPage("scan");
+    document.getElementById("scanInput").value = t.dataset.code;
+    queryScan(t.dataset.code);
+  });
+
+  /* 追踪批次行 → 详情 */
+  document.getElementById("tkRows").addEventListener("click", function (e) {
+    var tr = e.target.closest("tr[data-id]"); if (tr) openBatch(tr.dataset.id);
+  });
+
+  /* 社区：发布 + 点赞 */
+  document.getElementById("postBtn").addEventListener("click", function () {
+    var v = document.getElementById("postInput").value.trim();
+    if (!v) { showToast("请先写点什么再发布"); return; }
+    var d = new Date();
+    data.posts.unshift({ a: "我", t: "08-31 " + pad2(d.getHours()) + ":" + pad2(d.getMinutes()), cat: "讨论", c: v, lk: 0, rp: 0 });
+    persist(); renderCommunity();
+    document.getElementById("postInput").value = "";
+    showToast("已发布（演示）");
+  });
+  document.getElementById("postList").addEventListener("click", function (e) {
+    var sp = e.target.closest(".post-actions span");
+    if (!sp) return;
+    var post = e.target.closest(".post"); if (!post) return;
+    var i = +post.dataset.pidx;
+    if (sp.classList.contains("lk")) {
+      data.posts[i].lk += 1;
+      sp.classList.add("liked");
+      persist(); drawPosts(document.querySelector("#cmTags .chip.active").dataset.cat);
+      showToast("已点赞 👍");
+    } else if (sp.classList.contains("rp")) {
+      showToast("回复功能为演示占位");
+    } else {
+      showToast("已复制分享链接（演示）");
+    }
+  });
+
+  /* 后台管理 */
+  document.getElementById("admTabs").addEventListener("click", function (e) {
+    var c = e.target.closest(".chip"); if (!c) return;
+    admCur = c.dataset.tab; renderAdmin();
+  });
+  document.getElementById("admPanel").addEventListener("click", function (e) {
+    var t = e.target.closest("[data-edit]");
+    if (t) { editProductModal(+t.dataset.edit); return; }
+    var n = e.target.closest("[data-editnews]");
+    if (n) { editNewsModal(+n.dataset.editnews); return; }
+    var k = e.target.closest("[data-editkb]");
+    if (k) { editKbModal(+k.dataset.editkb); return; }
+    var r = e.target.closest("[data-trole]");
+    if (r) {
+      var u = data.users[+r.dataset.trole];
+      u.r = u.r === "管理员" ? "使用者" : "管理员";
+      persist(); renderAdmUsers(); showToast("已更新「" + u.u + "」角色");
+      return;
+    }
+    var st = e.target.closest("[data-tstatus]");
+    if (st) {
+      var u2 = data.users[+st.dataset.tstatus];
+      u2.s = u2.s === "正常" ? "已停用" : "正常";
+      persist(); renderAdmUsers(); showToast("已更新「" + u2.u + "」状态");
+      return;
+    }
+    var del = e.target.closest("[data-deluser]");
+    if (del) {
+      var u3 = data.users[+del.dataset.deluser];
+      if (u3.u === "admin") { showToast("管理员账号不可删除"); return; }
+      if (!confirm("确定删除用户「" + u3.u + "」？")) return;
+      data.users.splice(+del.dataset.deluser, 1);
+      persist(); renderAdmUsers(); showToast("用户已删除");
+    }
+  });
+  document.getElementById("admPanel").addEventListener("click", function (e) {
+    if (e.target.id === "admSaveFacts") saveFacts();
+    if (e.target.id === "admReset") resetAll();
+  });
+});
+</script>
+</body>
+</html>

@@ -1,10 +1,10 @@
 /* =========================================================
    后台管理模块（仅管理员可见）
-   可查看并修改：产品 / 新闻 / 统计
-   修改保存到 localStorage，下次打开自动恢复
+   可查看并修改：产品 / 新闻 / 统计 / 用户 / 百科
+   所有修改经 API 持久化到本地数据库 agri.db
    ========================================================= */
 
-function renderAdmin() {
+async function renderAdmin() {
   if (!currentUser || currentUser.role !== "管理员") return;
   const box = $("#adminContent");
   if (!box) return;
@@ -24,7 +24,7 @@ function renderAdmin() {
     <div class="admin-panel hidden" id="adminKnowledge"></div>
     <div class="admin-bar">
       <button class="btn btn-outline" id="adminResetBtn">恢复默认数据</button>
-      <span class="muted small">数据保存在本机浏览器，修改后刷新页面不会丢失。</span>
+      <span class="muted small">数据保存在本地数据库 agri.db，修改后刷新页面不会丢失。</span>
     </div>
   `;
 
@@ -42,12 +42,15 @@ function renderAdmin() {
   renderAdminProducts();
   renderAdminNews();
   renderAdminStats();
-  renderAdminUsers();
   renderAdminKnowledge();
+  await renderAdminUsers();
 
-  $("#adminResetBtn").addEventListener("click", () => {
+  $("#adminResetBtn").addEventListener("click", async () => {
     if (confirm("确定恢复默认数据吗？当前后台的全部修改将丢失。")) {
-      resetDb();
+      try {
+        await fetch(API_BASE + "/reset", { method: "POST", headers: apiAuthHeaders() });
+      } catch (e) {}
+      resetDb(); // 清理本地回退数据
       location.reload();
     }
   });
@@ -237,18 +240,26 @@ function openNewsEditor(id) {
 /* ---------- 统计管理 ---------- */
 function renderAdminStats() {
   const el = $("#adminStats");
+  // 系统每日自动更新（模拟数据，只读，不可编辑）
+  const derived = [
+    ["totalProducts", "在库产品(个)"],
+    ["todayScans", "今日扫码(次)"],
+    ["traceBatches", "溯源批次(个)"],
+  ];
+  // 管理员维护的产业事实（保存后写入 stats_meta 表）
   const fields = [
-    ["totalProducts", "在库产品"],
-    ["todayScans", "今日扫码"],
-    ["traceBatches", "溯源批次"],
     ["certified", "认证覆盖率(%)"],
-    ["baseCount", "合作基地"],
-    ["farmerCount", "带动农户"],
+    ["baseCount", "合作基地(个)"],
+    ["farmerCount", "带动农户(户)"],
     ["passRate", "抽检合格率(%)"],
     ["coldChainRate", "冷链覆盖率(%)"],
   ];
   el.innerHTML = `
-    <h3>统计指标（保存后以管理员填写为准，不再每日自动变化）</h3>
+    <h3>统计指标</h3>
+    <p class="muted small">上区为系统每日自动生成的模拟统计（不可编辑，跨天自动变化）；下区为管理员维护的产业事实，保存后固定为管理员设定值并写入数据库。</p>
+    <div class="admin-form-grid">
+      ${derived.map(([k, l]) => `<label>${l}<input type="number" step="0.1" value="${STATS[k]}" disabled></label>`).join("")}
+    </div>
     <div class="admin-form-grid">
       ${fields.map(([k, l]) => `<label>${l}<input id="as_${k}" type="number" step="0.1" value="${STATS[k]}"></label>`).join("")}
     </div>
@@ -256,22 +267,25 @@ function renderAdminStats() {
       <button class="btn btn-primary" id="asSave">保存统计</button>
     </div>
   `;
-  $("#asSave").addEventListener("click", () => {
+  $("#asSave").addEventListener("click", async () => {
     fields.forEach(([k]) => {
       const v = parseFloat($("#as_" + k).value);
       if (!isNaN(v)) STATS[k] = v;
     });
-    saveDb();
-    renderOverview();
-    if ($("#page-stats") && $("#page-stats").classList.contains("active")) renderStats();
-    alert("统计数据已保存");
+    await saveDb();
+    // 保存成功后用后端最新统计刷新界面
+    refreshStats().then(() => {
+      renderOverview();
+      if ($("#page-stats") && $("#page-stats").classList.contains("active")) renderStats();
+    });
+    alert("统计数据已保存到数据库");
   });
 }
 
 /* ---------- 用户管理 ---------- */
-function renderAdminUsers() {
+async function renderAdminUsers() {
   const el = $("#adminUsers");
-  const users = getUsers();
+  const users = await getUsers();
   const me = currentUser.username;
   el.innerHTML = `
     <div class="admin-toolbar">
@@ -304,33 +318,35 @@ function renderAdminUsers() {
   `;
 
   $$("#adminUsers [data-user-role]").forEach(b =>
-    b.addEventListener("click", () => {
-      const users = getUsers();
-      const u = users.find(x => x.username === b.dataset.userRole);
-      if (!u || u.username === me) return;
-      u.role = b.dataset.role;
-      saveUsers(users);
+    b.addEventListener("click", async () => {
+      if (b.dataset.userRole === me) return;
+      await fetch(API_BASE + "/users/" + encodeURIComponent(b.dataset.userRole) + "/role", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", ...apiAuthHeaders() },
+        body: JSON.stringify({ role: b.dataset.role }),
+      }).catch(() => {});
       renderAdminUsers();
     }));
 
   $$("#adminUsers [data-user-reset]").forEach(b =>
-    b.addEventListener("click", () => {
-      const users = getUsers();
-      const u = users.find(x => x.username === b.dataset.userReset);
-      if (!u || u.username === me) return;
-      if (!confirm(`将 ${u.username} 的密码重置为 123456？`)) return;
-      u.password = "123456";
-      saveUsers(users);
+    b.addEventListener("click", async () => {
+      if (b.dataset.userReset === me) return;
+      if (!confirm(`将 ${b.dataset.userReset} 的密码重置为 123456？`)) return;
+      await fetch(API_BASE + "/users/" + encodeURIComponent(b.dataset.userReset) + "/reset", {
+        method: "POST",
+        headers: apiAuthHeaders(),
+      }).catch(() => {});
       renderAdminUsers();
     }));
 
   $$("#adminUsers [data-user-del]").forEach(b =>
-    b.addEventListener("click", () => {
-      const users = getUsers();
-      const u = users.find(x => x.username === b.dataset.userDel);
-      if (!u || u.username === me) return;
-      if (!confirm(`确认删除账号 ${u.username}？该操作不可恢复。`)) return;
-      saveUsers(users.filter(x => x.username !== u.username));
+    b.addEventListener("click", async () => {
+      if (b.dataset.userDel === me) return;
+      if (!confirm(`确认删除账号 ${b.dataset.userDel}？该操作不可恢复。`)) return;
+      await fetch(API_BASE + "/users/" + encodeURIComponent(b.dataset.userDel), {
+        method: "DELETE",
+        headers: apiAuthHeaders(),
+      }).catch(() => {});
       renderAdminUsers();
     }));
 }

@@ -39,7 +39,22 @@
           <input type="password" id="loginPass" placeholder="请输入密码" autocomplete="current-password" />
         </label>
         <button type="submit" class="btn btn-primary btn-block">登 录</button>
-        <p class="form-tip">演示账号：admin / 123456　或　user / 123456</p>
+        <!-- 演示账号：默认折叠隐藏，展开后点击可自动填入 -->
+        <div class="demo-accounts">
+          <button type="button" class="demo-toggle" id="demoToggle" aria-expanded="false">
+            <span>演示账号</span><span class="demo-caret">▾</span>
+          </button>
+          <div class="demo-panel hidden" id="demoPanel">
+            <div class="demo-row">
+              <span class="demo-role">管理员</span>
+              <button type="button" class="demo-fill" data-user="admin" data-pass="123456">admin / 123456</button>
+            </div>
+            <div class="demo-row">
+              <span class="demo-role">使用者</span>
+              <button type="button" class="demo-fill" data-user="user" data-pass="123456">user / 123456</button>
+            </div>
+          </div>
+        </div>
       </form>
 
       <!-- 注册表单 -->

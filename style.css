@@ -62,7 +62,7 @@ ul { list-style: none; }
 
 /* ---------- 卡片 ---------- */
 .card {
-  background: var(--card);
+  background: #fff;
   border-radius: var(--radius);
   padding: 22px;
   border: 1px solid var(--border);
@@ -98,7 +98,9 @@ ul { list-style: none; }
   border-radius: 20px;
   overflow: hidden;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
-  background: #fff;
+  background: rgba(255, 255, 255, 0.82);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
 }
 .login-brand {
   flex: 1;
@@ -151,6 +153,52 @@ ul { list-style: none; }
 }
 .auth-form input:focus { outline: none; border-color: var(--green); }
 .form-tip { margin-top: 14px; font-size: 12px; color: var(--text-sub); text-align: center; }
+/* 折叠的演示账号下拉（默认隐藏，点开自动填入） */
+.demo-accounts { margin-top: 14px; }
+.demo-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 8px;
+  border: none;
+  background: transparent;
+  color: var(--text-sub);
+  font-size: 12.5px;
+  cursor: pointer;
+  font-family: inherit;
+  border-radius: 8px;
+  transition: all 0.2s;
+}
+.demo-toggle:hover { background: var(--green-light); color: var(--green-dark); }
+.demo-caret { font-size: 10px; transition: transform 0.2s; }
+.demo-toggle.open .demo-caret { transform: rotate(180deg); }
+.demo-panel {
+  margin-top: 8px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  animation: fadeIn 0.2s ease;
+}
+.demo-row { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; }
+.demo-row:hover { background: #fff; }
+.demo-role { flex-shrink: 0; width: 56px; font-size: 12px; color: var(--text-sub); }
+.demo-fill {
+  flex: 1;
+  text-align: left;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  font-size: 13px;
+  color: var(--green-dark);
+  font-family: inherit;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+}
+.demo-fill:hover { background: var(--green-light); }
 .form-msg { margin-top: 10px; font-size: 13px; min-height: 20px; text-align: center; }
 .form-msg.ok { color: var(--green); }
 .form-msg.err { color: var(--red); }
@@ -158,14 +206,18 @@ ul { list-style: none; }
 /* =========================================================
    主应用布局
    ========================================================= */
-.app-body { overflow: hidden; }
+.app-body {
+  overflow: hidden;
+  position: relative;
+  background: #f2f4f0;
+}
 .app { display: flex; height: 100vh; }
 
 /* ---------- 侧边栏 ---------- */
 .sidebar {
   position: relative;
   width: 240px;
-  background: linear-gradient(180deg, #1b5e20, #2e7d32);
+  background: #1a4d2e;
   background-size: cover;
   background-position: center;
   color: #fff;
@@ -198,7 +250,12 @@ ul { list-style: none; }
   transition: all 0.2s;
 }
 .nav-item:hover { background: rgba(255,255,255,0.12); color: #fff; }
-.nav-item.active { background: #fff; color: var(--green-dark); font-weight: 600; }
+.nav-item.active {
+  background: #fff;
+  color: #1a4d2e;
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 #c9a84c;
+}
 
 .sidebar-footer { padding: 16px; border-top: 1px solid rgba(255,255,255,0.12); }
 .user-chip { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
@@ -221,11 +278,18 @@ ul { list-style: none; }
   padding: 22px 0;
   position: sticky;
   top: 0;
-  background: var(--bg);
+  background: #f2f4f0;
+  border-bottom: 1px solid #e6e9e2;
   z-index: 10;
 }
-.topbar h2 { font-size: 22px; color: var(--green-dark); }
-.topbar-date { color: var(--text-sub); font-size: 14px; }
+.topbar h2 {
+  font-size: 22px;
+  color: #1a4d2e;
+  border-left: 4px solid #c9a84c;
+  padding-left: 12px;
+  line-height: 1.25;
+}
+.topbar-date { color: #7a847c; font-size: 14px; }
 
 .page { display: none; animation: fadeIn 0.25s ease; }
 .page.active { display: block; }
@@ -239,7 +303,7 @@ ul { list-style: none; }
   margin-bottom: 20px;
 }
 .stat-card {
-  background: var(--card);
+  background: #fff;
   border-radius: var(--radius);
   padding: 20px;
   box-shadow: var(--shadow);
@@ -880,3 +944,289 @@ textarea:focus { outline: none; border-color: var(--green); }
 .skel-chart { height: 300px; }
 .skel-row { height: 46px; margin-bottom: 8px; }
 .skel-row:last-child { margin-bottom: 0; }
+
+/* =========================================================
+   内容卡片统一纯白底（政府级风格：平面化、无模糊）
+   ========================================================= */
+.product-card,
+.result-card,
+.news-card,
+.knowledge-card,
+.post-item {
+  background: #fff;
+}
+
+/* =========================================================
+   系统概览 - 政府级农业管理平台风格
+   主色 深绿 #1a4d2e · 点缀 金 #c9a84c · 米白背景 · 平面化
+   细线分隔 · 浅色边框 · 柔和圆角 4-6px · 无渐变/模糊/霓虹
+   ========================================================= */
+.ov-wrap { display: flex; flex-direction: column; gap: 18px; }
+
+/* ---------- 概览通用卡片 ---------- */
+.ov-card {
+  background: #fff;
+  border: 1px solid #e4e8e1;
+  border-radius: 6px;
+  box-shadow: 0 1px 3px rgba(26, 77, 46, 0.06);
+  padding: 20px 22px;
+}
+.ov-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid #edf0ea;
+}
+.ov-card-head h3 {
+  font-size: 15px;
+  font-weight: 700;
+  color: #1a4d2e;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ov-card-head h3::before {
+  content: "";
+  width: 4px;
+  height: 15px;
+  background: #c9a84c;
+  border-radius: 2px;
+}
+.ov-sub { font-size: 12px; color: #7a847c; }
+.ov-more { font-size: 13px; color: #c9a84c; cursor: pointer; }
+.ov-more:hover { color: #1a4d2e; }
+
+/* ---------- 节气条：深绿底 + 印章样式 ---------- */
+.ov-solar {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  background: #1a4d2e;
+  color: #fff;
+  border-radius: 6px;
+  padding: 18px 24px;
+  box-shadow: 0 2px 6px rgba(26, 77, 46, 0.18);
+}
+.ov-solar-seal {
+  flex-shrink: 0;
+  width: 72px;
+  height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "STKaiti", "KaiTi", "楷体", serif;
+  font-size: 30px;
+  letter-spacing: 2px;
+  color: #f5ecd2;
+  border: 2px solid #c9a84c;
+  border-radius: 8px;
+  background: rgba(201, 168, 76, 0.12);
+  box-shadow: inset 0 0 0 3px rgba(201, 168, 76, 0.22);
+}
+.ov-solar-main { flex: 1; min-width: 0; }
+.ov-solar-tag {
+  display: inline-block;
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: #c9a84c;
+  margin-bottom: 4px;
+}
+.ov-solar-title {
+  font-family: "STKaiti", "KaiTi", "楷体", "SimSun", serif;
+  font-size: 26px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.ov-solar-tip { font-size: 13.5px; color: rgba(255, 255, 255, 0.88); line-height: 1.7; }
+.ov-solar-side {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+.ov-solar-next { font-size: 12.5px; color: rgba(255, 255, 255, 0.75); }
+.ov-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 14px;
+  border-radius: 4px;
+  font-size: 13px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+.ov-btn-ghost {
+  background: transparent;
+  color: #f5ecd2;
+  border: 1px solid rgba(201, 168, 76, 0.7);
+}
+.ov-btn-ghost:hover { background: #c9a84c; color: #1a4d2e; }
+@media (max-width: 760px) {
+  .ov-solar { flex-wrap: wrap; }
+  .ov-solar-side { align-items: flex-start; text-align: left; }
+}
+
+/* ---------- 核心指标 KPI ---------- */
+.ov-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+@media (max-width: 1100px) { .ov-kpis { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .ov-kpis { grid-template-columns: 1fr; } }
+.ov-kpi {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #fff;
+  border: 1px solid #e4e8e1;
+  border-radius: 6px;
+  box-shadow: 0 1px 3px rgba(26, 77, 46, 0.06);
+  padding: 18px 20px;
+}
+.ov-kpi-icon {
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  background: #eef2ec;
+  border: 1px solid #e2e8df;
+}
+.ov-kpi-meta { min-width: 0; }
+.ov-kpi-label { font-size: 12.5px; color: #7a847c; margin-bottom: 3px; }
+.ov-kpi-line { display: flex; align-items: baseline; gap: 5px; }
+.ov-kpi-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: #1a4d2e;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+.ov-kpi-value.gold { color: #a8843a; }
+.ov-kpi-unit { font-size: 12.5px; color: #7a847c; }
+
+/* ---------- 两栏：质量数据 + 公告 ---------- */
+.ov-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 900px) { .ov-cols { grid-template-columns: 1fr; } }
+
+/* 质量安全数据：合格率环形（平面化 SVG） */
+.ov-quality { display: flex; gap: 26px; align-items: center; }
+.ov-ring { flex-shrink: 0; width: 150px; }
+.ov-ring-svg { width: 100%; height: auto; display: block; }
+.ov-ring-track { fill: none; stroke: #e9ede5; stroke-width: 10; }
+.ov-ring-bar { fill: none; stroke: #1a4d2e; stroke-width: 10; stroke-linecap: round; }
+.ov-ring-num { font-size: 26px; font-weight: 700; fill: #1a4d2e; font-variant-numeric: tabular-nums; }
+.ov-ring-cap { font-size: 11px; fill: #7a847c; }
+.ov-quality-list { flex: 1; min-width: 0; list-style: none; }
+.ov-quality-list li { padding: 8px 0; border-bottom: 1px dashed #e8ece4; }
+.ov-quality-list li:last-child { border-bottom: none; }
+.ov-q-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 13px;
+  color: #4a544d;
+  margin-bottom: 6px;
+}
+.ov-q-row b { color: #1a4d2e; font-size: 15px; font-variant-numeric: tabular-nums; }
+.ov-bar { height: 5px; background: #e9ede5; border-radius: 3px; overflow: hidden; }
+.ov-bar i { display: block; height: 100%; background: #c9a84c; border-radius: 3px; }
+@media (max-width: 480px) {
+  .ov-quality { flex-direction: column; align-items: center; }
+}
+
+/* 最新公告：时间线，标题左 · 日期右 */
+.ov-news-list { list-style: none; position: relative; padding-left: 2px; }
+.ov-news-list::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 4px;
+  bottom: 4px;
+  width: 1px;
+  background: #e4e8e1;
+}
+.ov-news-list li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 0;
+  border-bottom: 1px dashed #edf0ea;
+}
+.ov-news-list li:last-child { border-bottom: none; }
+.ov-news-dot {
+  flex-shrink: 0;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid #1a4d2e;
+  z-index: 1;
+}
+.ov-news-cat {
+  flex-shrink: 0;
+  font-size: 11px;
+  color: #1a4d2e;
+  border: 1px solid #cdd9cb;
+  border-radius: 3px;
+  padding: 1px 7px;
+}
+.ov-news-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 13.5px;
+  color: #33403a;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ov-news-title:hover { color: #1a4d2e; }
+.ov-news-date {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: #9aa49c;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 快速入口：统一图标 + 文字，等距网格 ---------- */
+.ov-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 12px;
+}
+@media (max-width: 560px) { .ov-quick-grid { grid-template-columns: repeat(2, 1fr); } }
+.ov-quick-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 8px;
+  border-radius: 6px;
+  background: #fafbf8;
+  border: 1px solid #eef1ea;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+.ov-quick-item:hover { background: #f2f5ef; border-color: #c9d6c4; }
+.ov-quick-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  background: #eef2ec;
+}
+.ov-quick-label { font-size: 13px; color: #33403a; }

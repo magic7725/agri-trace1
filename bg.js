@@ -9,7 +9,7 @@
   // 各位置的绿色/浅色半透明遮罩（保证前景可读）
   var OVERLAYS = {
     login:   "linear-gradient(160deg, rgba(27,94,32,0.62) 0%, rgba(46,125,50,0.52) 100%)",
-    sidebar: "linear-gradient(180deg, rgba(20,74,25,0.74) 0%, rgba(46,125,50,0.68) 100%)",
+    sidebar: "linear-gradient(rgba(26,77,46,0.94), rgba(26,77,46,0.94))",
     banner:  "linear-gradient(120deg, rgba(255,255,255,0.80) 0%, rgba(232,245,233,0.86) 100%)"
   };
 

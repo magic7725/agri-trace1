@@ -3,3 +3,11 @@
 /workspace.xml
 # 基于编辑器的 HTTP 客户端请求
 /httpRequests/
+
+# Node 依赖与本地数据库
+/node_modules/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+/server.log

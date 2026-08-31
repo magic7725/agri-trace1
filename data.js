@@ -1,7 +1,8 @@
 /* =========================================================
-   数据层 - 农产品 / 溯源 / 新闻 / 农业百科（模拟数据）
-   说明：纯前端演示，所有数据保存在内存中；接入真实后端时
-   只需将这里的数组替换为接口返回即可。
+   数据层 - 农产品 / 溯源 / 新闻 / 农业百科
+   说明：接入本地 SQLite 后端后，页面加载时由服务端把数据库快照
+   注入 window.__BOOT__；后台编辑经 /api/save 持久化到数据库。
+   （API_BASE 与 apiAuthHeaders 定义在 auth.js，两个页面都加载）
    ========================================================= */
 
 /**
@@ -354,39 +355,20 @@ const STATS = {
 };
 
 /* =========================================================
-   数据统计：每天固定更新
-   基于日期生成稳定的伪随机数（同一天数值固定，跨天自动变化）
+   数据统计：基于数据库真实记录计算（后端）
+   派生指标（在库产品数 / 今日扫码 / 溯源批次 / 近 7 日趋势 /
+   扫码来源 / 认证分布）由后端从 SQLite 实时计算；
+   管理员维护的产业事实（基地数 / 农户数 / 合格率 / 冷链率 / 覆盖率）
+   存于 stats_meta 表。
    ========================================================= */
-function seedFromDate(d) {
-  const s = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
-  let x = Math.sin(s * 9301 + 49297) * 233280;
-  return x - Math.floor(x);
-}
-
-function refreshStats() {
-  const now = new Date();
-  const r = seedFromDate(now);
-  STATS.totalProducts = 120 + Math.round(r * 10);
-  STATS.todayScans = 1800 + Math.round(r * 1600);
-  STATS.traceBatches = 3200 + Math.round(r * 400);
-  STATS.certified = 94 + Math.round(r * 5);
-  STATS.baseCount = 78 + Math.round(r * 12);
-  STATS.farmerCount = 2100 + Math.round(r * 500);
-  STATS.passRate = Math.round((99.0 + r * 1.2) * 10) / 10;
-  STATS.coldChainRate = 90 + Math.round(r * 8);
-  const trend = [];
-  for (let i = 6; i >= 0; i--) {
-    const dd = new Date(now);
-    dd.setDate(now.getDate() - i);
-    trend.push(Math.round(1200 + seedFromDate(dd) * 1500));
+async function refreshStats() {
+  try {
+    const res = await fetch(API_BASE + "/stats");
+    const stats = await res.json();
+    if (stats && typeof stats === "object") Object.assign(STATS, stats);
+  } catch (e) {
+    // 后端不可用时保留当前值
   }
-  STATS.scanTrend = trend;
-  STATS.scanSource = {
-    微信扫码: 40 + Math.round(r * 8),
-    支付宝扫码: 24 + Math.round(r * 8),
-    摄像头扫码: 14 + Math.round(r * 6),
-    手动输入: 8 + Math.round(r * 5),
-  };
 }
 
 /* =========================================================
@@ -416,8 +398,19 @@ function getSavedStats() {
   }
 }
 
-function saveDb() {
-  localStorage.setItem(DB_KEY, JSON.stringify({ products: PRODUCTS, news: NEWS, stats: STATS, images: PRODUCT_IMAGES, knowledge: KNOWLEDGE }));
+async function saveDb() {
+  const snapshot = { products: PRODUCTS, news: NEWS, stats: STATS, images: PRODUCT_IMAGES, knowledge: KNOWLEDGE };
+  if (typeof localStorage === "undefined") return;
+  // 后端可用时写入 SQLite；不可用时降级到 localStorage（兼容纯静态打开）
+  try {
+    await fetch(API_BASE + "/save", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...apiAuthHeaders() },
+      body: JSON.stringify(snapshot),
+    });
+  } catch (e) {
+    localStorage.setItem(DB_KEY, JSON.stringify(snapshot));
+  }
 }
 
 function resetDb() {
@@ -635,60 +628,53 @@ function buildProductDefaults(data, traceCode) {
 }
 
 /* =========================================================
-   扫码日志（localStorage）
-   记录每次有效扫码，用于"今日扫码"真实计数与个人扫码历史
+   扫码记录（后端 SQLite）
+   每次有效扫码经 API 落库，用于"今日扫码"真实计数与个人扫码历史。
    ========================================================= */
-const SCAN_LOG_KEY = "agri_scan_log";
-
-function todayKey() {
-  const d = new Date();
-  const p = n => (n < 10 ? "0" + n : "" + n);
-  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
-}
-
-function getScanLog() {
-  try {
-    const log = JSON.parse(localStorage.getItem(SCAN_LOG_KEY) || "null");
-    if (log && typeof log === "object" && Array.isArray(log.scans)) return log;
-  } catch (e) {}
-  return { date: todayKey(), scans: [] };
-}
-
-function saveScanLog(log) {
-  // 只保留最近 200 条，避免无限增长
-  if (log.scans.length > 200) log.scans = log.scans.slice(0, 200);
-  localStorage.setItem(SCAN_LOG_KEY, JSON.stringify(log));
-}
 
 /** 记录一次有效扫码（命中正品），并绑定到当前用户 */
-function logScan(code, name) {
-  const log = getScanLog();
-  if (log.date !== todayKey()) { log.date = todayKey(); log.scans = []; }
-  const cur = typeof getCurrentUser === "function" ? (getCurrentUser() || {}) : {};
-  log.scans.unshift({ date: log.date, user: cur.username || "unknown", code, name, time: new Date().toLocaleString() });
-  saveScanLog(log);
+async function logScan(code, name, source) {
+  try {
+    await fetch(API_BASE + "/scans", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...apiAuthHeaders() },
+      body: JSON.stringify({ code, name, source: source || "手动输入" }),
+    });
+    // 乐观更新本页数字，统计页下次刷新由后端精确计算
+    STATS.todayScans = (STATS.todayScans || 0) + 1;
+    return true;
+  } catch (e) {
+    return false;
+  }
 }
 
-/** 今日真实扫码次数（跨天自动归零） */
+/** 今日真实扫码次数（已由后端统计，前端无需另计） */
 function getRealTodayScans() {
-  const log = getScanLog();
-  return log.date === todayKey() ? log.scans.length : 0;
+  return 0;
 }
 
-/** 当前用户的历史扫码（按时间倒序） */
-function getMyScanHistory(username) {
-  const log = getScanLog();
-  return log.scans.filter(s => !username || s.user === username);
+/** 当前用户的历史扫码（按时间倒序，最近 200 条） */
+async function getMyScanHistory(username) {
+  try {
+    const q = username ? "?username=" + encodeURIComponent(username) : "";
+    const res = await fetch(API_BASE + "/scans" + q, { headers: apiAuthHeaders() });
+    const list = await res.json();
+    return Array.isArray(list) ? list : [];
+  } catch (e) {
+    return [];
+  }
 }
 
-/** 清空扫码日志 */
-function clearScanLog() {
-  localStorage.removeItem(SCAN_LOG_KEY);
+/** 清空扫码日志（本人记录；管理员可清空全部） */
+async function clearScanLog() {
+  try {
+    await fetch(API_BASE + "/scans", { method: "DELETE", headers: apiAuthHeaders() });
+  } catch (e) {}
 }
 
-/** 展示用"今日扫码"：模拟基数 + 今日真实扫码 */
+/** 展示用"今日扫码"（后端真实计数） */
 function getTodayScansDisplay() {
-  return (STATS.todayScans || 0) + getRealTodayScans();
+  return STATS.todayScans || 0;
 }
 
 /* =========================================================
@@ -713,14 +699,34 @@ function getCategoryDistribution() {
 }
 
 /* =========================================================
-   启动初始化
-   1) 恢复管理员保存过的数据（产品/新闻）
-   2) 统计：若管理员未保存过统计，则按当天自动生成
+   启动初始化（浏览器环境）
+   优先使用服务端注入的数据库快照（window.__BOOT__）；
+   无后端（纯静态打开）时回退到 localStorage 持久化。
    ========================================================= */
-loadSavedDb();
-const _savedStats = getSavedStats();
-if (_savedStats) {
-  Object.assign(STATS, _savedStats);
-} else {
-  refreshStats();
+if (typeof window !== "undefined" && typeof localStorage !== "undefined") {
+  if (window.__BOOT__) {
+    const boot = window.__BOOT__;
+    if (Array.isArray(boot.products)) PRODUCTS.splice(0, PRODUCTS.length, ...boot.products);
+    if (Array.isArray(boot.news)) NEWS.splice(0, NEWS.length, ...boot.news);
+    if (Array.isArray(boot.knowledge)) KNOWLEDGE.splice(0, KNOWLEDGE.length, ...boot.knowledge);
+    if (boot.stats && typeof boot.stats === "object") Object.assign(STATS, boot.stats);
+    if (boot.images && typeof boot.images === "object") {
+      Object.keys(boot.images).forEach(k => { PRODUCT_IMAGES[k] = boot.images[k]; });
+    }
+  } else {
+    loadSavedDb();
+    const _savedStats = getSavedStats();
+    if (_savedStats) Object.assign(STATS, _savedStats);
+    else refreshStats();
+  }
+}
+
+/* =========================================================
+   Node 环境导出（服务端建库时读取种子数据）
+   ========================================================= */
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = {
+    PRODUCTS, PRODUCT_IMAGES, NEWS, STATS, KNOWLEDGE, SOLAR_TERMS,
+    makeJourney, getCurrentSolarTerm,
+  };
 }

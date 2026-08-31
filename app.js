@@ -62,51 +62,154 @@ function initShell() {
 }
 
 /* =========================================================
-   2. 系统概览
+   2. 系统概览（政府级农业管理平台风格）
+   主色深绿 #1a4d2e · 点缀金 #c9a84c · 平面化卡片
    ========================================================= */
 function renderOverview() {
-  // 今日节气条幅
+  renderOvSolar();
+  renderOvKpis();
+  renderOvQuality();
+  renderOvNews();
+  renderOvQuick();
+}
+
+/* 节气条：印章样式呈现节气名 + 农事建议 */
+function renderOvSolar() {
+  const el = $("#ovSolar");
+  if (!el) return;
   const term = getCurrentSolarTerm();
   const ti = SOLAR_TERMS.findIndex(t => t.name === term.name);
   const next = SOLAR_TERMS[(ti + 1) % SOLAR_TERMS.length];
-  $("#overviewSolar").innerHTML = `
-    <div class="solar-head">
-      <div class="solar-icon">🌗</div>
-      <div>
-        <div class="solar-label">今日节气</div>
-        <div class="solar-name">${term.name}</div>
-        <div class="solar-tip">${term.tip}</div>
-      </div>
-      <div class="solar-side">
-        <span class="solar-next">下一节气：${next.name}（${formatSolarMoment(next.name)}）</span>
-        <button class="btn btn-outline btn-sm" data-go="knowledge">进入农业百科</button>
-      </div>
+  el.innerHTML = `
+    <div class="ov-solar-seal" title="今日节气">${term.name}</div>
+    <div class="ov-solar-main">
+      <span class="ov-solar-tag">今日节气 · 农事要务</span>
+      <h3 class="ov-solar-title">${term.name}</h3>
+      <p class="ov-solar-tip">${term.tip}</p>
+    </div>
+    <div class="ov-solar-side">
+      <span class="ov-solar-next">下一节气：${next.name}（${formatSolarMoment(next.name)}）</span>
+      <button class="ov-btn ov-btn-ghost" data-go="knowledge">农业百科 ›</button>
     </div>`;
-  const goBtn = $("#overviewSolar [data-go]");
-  if (goBtn) goBtn.addEventListener("click", () => switchPage("knowledge"));
+  const go = el.querySelector("[data-go]");
+  if (go) go.addEventListener("click", () => switchPage("knowledge"));
+}
 
-  $("#overviewStats").innerHTML = `
-    <div class="stat-card"><div class="stat-icon">🥬</div><div><div class="num">${STATS.totalProducts}</div><div class="label">在库农产品</div></div></div>
-    <div class="stat-card"><div class="stat-icon">📷</div><div><div class="num" data-scan-num>${getTodayScansDisplay()}</div><div class="label">今日扫码次数</div></div></div>
-    <div class="stat-card"><div class="stat-icon">📦</div><div><div class="num">${STATS.traceBatches}</div><div class="label">溯源批次</div></div></div>
-    <div class="stat-card"><div class="stat-icon">🏅</div><div><div class="num">${STATS.certified}%</div><div class="label">认证覆盖率</div></div></div>
-    <div class="stat-card"><div class="stat-icon">🏡</div><div><div class="num">${STATS.baseCount}</div><div class="label">合作生产基地</div></div></div>
-    <div class="stat-card"><div class="stat-icon">🧪</div><div><div class="num">${STATS.passRate}%</div><div class="label">抽检合格率</div></div></div>
-  `;
+/* 核心指标：4 项关键数据 */
+function renderOvKpis() {
+  const el = $("#ovKpis");
+  if (!el) return;
+  const kpis = [
+    { icon: "🌾", label: "在库农产品", value: STATS.totalProducts.toLocaleString(), unit: "种" },
+    { icon: "🔍", label: "今日扫码", value: getTodayScansDisplay().toLocaleString(), unit: "次", live: true },
+    { icon: "📦", label: "溯源批次", value: STATS.traceBatches.toLocaleString(), unit: "批" },
+    { icon: "👨‍🌾", label: "带动农户", value: STATS.farmerCount.toLocaleString(), unit: "户", gold: true },
+  ];
+  el.innerHTML = kpis.map(k => `
+    <div class="ov-kpi">
+      <div class="ov-kpi-icon">${k.icon}</div>
+      <div class="ov-kpi-meta">
+        <div class="ov-kpi-label">${k.label}</div>
+        <div class="ov-kpi-line">
+          <span class="ov-kpi-value${k.gold ? " gold" : ""}"${k.live ? ' data-scan-num' : ""}>${k.value}</span>
+          <span class="ov-kpi-unit">${k.unit}</span>
+        </div>
+      </div>
+    </div>`).join("");
+}
 
-  $("#quickActions").innerHTML = `
-    <button class="btn btn-primary" data-go="scan">扫码溯源</button>
-    <button class="btn btn-outline" data-go="products">浏览产品</button>
-    <button class="btn btn-outline" data-go="track">追踪监视</button>
-    <button class="btn btn-outline" data-go="stats">数据统计</button>
-  `;
-  $$("#quickActions [data-go]").forEach(btn => {
+/* 质量安全数据：合格率环形 + 产业指标 */
+function renderOvQuality() {
+  const el = $("#ovQuality");
+  if (!el) return;
+  const rate = Number(STATS.passRate) || 0;
+  const C = (2 * Math.PI * 52).toFixed(1);
+  const off = (2 * Math.PI * 52 * (1 - rate / 100)).toFixed(1);
+  const items = [
+    { label: "认证覆盖率", value: STATS.certified + "%", pct: Number(STATS.certified) || 0 },
+    { label: "合作生产基地", value: STATS.baseCount.toLocaleString() + " 个", pct: 0 },
+    { label: "冷链覆盖率", value: STATS.coldChainRate + "%", pct: Number(STATS.coldChainRate) || 0 },
+  ];
+  el.innerHTML = `
+    <div class="ov-card-head">
+      <h3>质量安全数据</h3>
+      <span class="ov-sub">农产品质量安全抽检概况</span>
+    </div>
+    <div class="ov-quality">
+      <div class="ov-ring">
+        <svg viewBox="0 0 128 128" class="ov-ring-svg">
+          <circle class="ov-ring-track" cx="64" cy="64" r="52"></circle>
+          <circle class="ov-ring-bar" cx="64" cy="64" r="52"
+            transform="rotate(-90 64 64)"
+            stroke-dasharray="${C}" stroke-dashoffset="${off}"></circle>
+          <text x="64" y="63" class="ov-ring-num" text-anchor="middle">${rate}%</text>
+          <text x="64" y="81" class="ov-ring-cap" text-anchor="middle">抽检合格率</text>
+        </svg>
+      </div>
+      <ul class="ov-quality-list">
+        ${items.map(it => `
+          <li>
+            <div class="ov-q-row">
+              <span>${it.label}</span>
+              <b>${it.value}</b>
+            </div>
+            ${it.pct ? `<div class="ov-bar"><i style="width:${it.pct}%"></i></div>` : ""}
+          </li>`).join("")}
+      </ul>
+    </div>`;
+}
+
+/* 最新公告：时间线列表，标题左、日期右 */
+function renderOvNews() {
+  const el = $("#ovNews");
+  if (!el) return;
+  el.innerHTML = `
+    <div class="ov-card-head">
+      <h3>最新公告</h3>
+      <a class="ov-more" data-go="news">更多 ›</a>
+    </div>
+    <ul class="ov-news-list">
+      ${NEWS.slice(0, 4).map(n => `
+        <li>
+          <span class="ov-news-dot"></span>
+          <span class="ov-news-cat">${esc(n.category)}</span>
+          <span class="ov-news-title" data-go="news">${esc(n.title)}</span>
+          <time class="ov-news-date">${n.date}</time>
+        </li>`).join("")}
+    </ul>`;
+  const more = el.querySelector("[data-go]");
+  if (more) more.addEventListener("click", () => switchPage("news"));
+  el.querySelectorAll(".ov-news-title[data-go]").forEach(t => {
+    t.addEventListener("click", () => switchPage("news"));
+  });
+}
+
+/* 快速入口：统一图标 + 文字，等距网格 */
+function renderOvQuick() {
+  const el = $("#ovQuick");
+  if (!el) return;
+  const entries = [
+    { icon: "🔍", label: "扫码溯源", page: "scan" },
+    { icon: "🌾", label: "农产品介绍", page: "products" },
+    { icon: "🛰️", label: "追踪监视", page: "track" },
+    { icon: "📈", label: "数据统计", page: "stats" },
+    { icon: "📰", label: "新闻公告", page: "news" },
+    { icon: "🌿", label: "农业百科", page: "knowledge" },
+    { icon: "💬", label: "用户交流", page: "community" },
+  ];
+  if (currentUser && currentUser.role === "管理员") entries.push({ icon: "⚙️", label: "后台管理", page: "admin" });
+  el.innerHTML = `
+    <div class="ov-card-head"><h3>快速入口</h3></div>
+    <div class="ov-quick-grid">
+      ${entries.map(e => `
+        <button class="ov-quick-item" data-go="${e.page}">
+          <span class="ov-quick-icon">${e.icon}</span>
+          <span class="ov-quick-label">${e.label}</span>
+        </button>`).join("")}
+    </div>`;
+  el.querySelectorAll("[data-go]").forEach(btn => {
     btn.addEventListener("click", () => switchPage(btn.dataset.go));
   });
-
-  $("#overviewNews").innerHTML = NEWS.slice(0, 4).map(n =>
-    `<li><span>${n.title}</span><span class="muted small">${n.date}</span></li>`
-  ).join("");
 }
 
 function switchPage(page) {
@@ -217,6 +320,8 @@ function closeModal() {
 /* =========================================================
    4. 扫码检索
    ========================================================= */
+let scanSourceMode = "手动输入"; // 记录本次扫码来源（手动/摄像头），用于真实统计
+
 function initScan() {
   // 演示码
   $("#demoCodes").innerHTML = getAllDemoCodes().map(c =>
@@ -224,13 +329,14 @@ function initScan() {
   ).join("");
   $$("#demoCodes .chip").forEach(chip => {
     chip.addEventListener("click", () => {
+      scanSourceMode = "手动输入";
       $("#traceInput").value = chip.dataset.code;
       queryTrace();
     });
   });
 
-  $("#scanManualBtn").addEventListener("click", queryTrace);
-  $("#traceInput").addEventListener("keydown", (e) => { if (e.key === "Enter") queryTrace(); });
+  $("#scanManualBtn").addEventListener("click", () => { scanSourceMode = "手动输入"; queryTrace(); });
+  $("#traceInput").addEventListener("keydown", (e) => { if (e.key === "Enter") { scanSourceMode = "手动输入"; queryTrace(); } });
 
   // 摄像头扫码
   $("#scanCameraBtn").addEventListener("click", toggleCamera);
@@ -261,6 +367,7 @@ async function toggleCamera() {
       { fps: 10, qrbox: { width: 220, height: 220 } },
       (decodedText) => {
         $("#traceInput").value = decodedText;
+        scanSourceMode = "摄像头扫码";
         stopCamera();
         queryTrace();
       },
@@ -336,10 +443,11 @@ function queryTrace() {
       </div>
     </div>`;
 
-  // 记录本次有效扫码（真实计数 + 个人历史）
-  logScan(code, p.name);
-  updateTodayScansUI();
-  renderScanHistory();
+  // 记录本次有效扫码（落库成功后再刷新今日计数与个人历史）
+  logScan(code, p.name, scanSourceMode).then(() => {
+    updateTodayScansUI();
+    renderScanHistory();
+  });
 }
 
 /* 产品真实图片加载：本地优先，失败依次回退，全部失败则移除露出 emoji */
@@ -373,10 +481,10 @@ function updateTodayScansUI() {
 }
 
 /* 渲染"我的扫码记录" */
-function renderScanHistory() {
+async function renderScanHistory() {
   const box = document.getElementById("scanHistory");
   if (!box) return;
-  const mine = getMyScanHistory(currentUser.username);
+  const mine = await getMyScanHistory(currentUser.username);
   if (!mine.length) {
     box.innerHTML = `<div class="card"><h3>我的扫码记录</h3><p class="muted small">还没有扫码记录，去扫码试试吧～</p></div>`;
     return;
@@ -395,9 +503,9 @@ function renderScanHistory() {
         <button class="btn btn-outline btn-sm" id="clearScanHistory">清空记录</button>
       </div>
     </div>`;
-  $("#clearScanHistory").addEventListener("click", () => {
+  $("#clearScanHistory").addEventListener("click", async () => {
     if (confirm("确定清空全部扫码记录？")) {
-      clearScanLog();
+      await clearScanLog();
       renderScanHistory();
       updateTodayScansUI();
     }
@@ -525,13 +633,14 @@ function renderStats() {
   }, 500);
 }
 
-function buildDashboard(root) {
+async function buildDashboard(root) {
   if (typeof Chart === "undefined") {
     root.innerHTML = `<p class="muted">图表库未加载（离线），请联网后刷新。</p>`;
     return;
   }
 
   const kpis = getKpis();
+  const activity = await activityHtml();
   root.innerHTML = `
     <div class="dash-bg">
       <div class="dash-inner">
@@ -560,7 +669,7 @@ function buildDashboard(root) {
         </div>
         <div class="glass dash-bottom">
           <h3>最近活跃</h3>
-          ${activityHtml()}
+          ${activity}
         </div>
       </div>
     </div>`;
@@ -575,12 +684,12 @@ function getKpis() {
   const today = getTodayScansDisplay();
   const yest = trend.length > 1 ? trend[trend.length - 2] : today;
   const scanMom = yest ? Math.round(((today - yest) / yest) * 1000) / 10 : 0;
-  const r = seedFromDate(new Date()); // 稳定的每日微调
+  // 基于真实记录计算环比；无历史基线的指标不虚构涨跌
   return [
     { icon: "📷", label: "今日扫码", value: today.toLocaleString(), suffix: "", delta: scanMom },
-    { icon: "🥬", label: "在库产品", value: STATS.totalProducts.toLocaleString(), suffix: "", delta: +(1 + Math.round(r * 30) / 10).toFixed(1) },
-    { icon: "📦", label: "溯源批次", value: STATS.traceBatches.toLocaleString(), suffix: "", delta: +(2 + Math.round(r * 25) / 10).toFixed(1) },
-    { icon: "🏅", label: "认证覆盖率", value: STATS.certified, suffix: "%", delta: +(-(0.5 + Math.round(r * 12) / 10)).toFixed(1) },
+    { icon: "🥬", label: "在库产品", value: STATS.totalProducts.toLocaleString(), suffix: "", delta: 0 },
+    { icon: "📦", label: "溯源批次", value: STATS.traceBatches.toLocaleString(), suffix: "", delta: 0 },
+    { icon: "🏅", label: "认证覆盖率", value: STATS.certified, suffix: "%", delta: 0 },
   ];
 }
 
@@ -694,15 +803,20 @@ function buildCategoryChart() {
 }
 
 /* ---------- 最近活跃（扫码记录 + 社区动态） ---------- */
-function activityHtml() {
+async function activityHtml() {
   const items = [];
-  (getScanLog().scans || []).forEach(s => {
-    items.push({ type: "scan", icon: "📷", who: s.user, text: s.name, code: s.code, time: s.time, kind: "扫码" });
+  const [scans, postsData] = await Promise.all([
+    fetch(API_BASE + "/scans", { headers: apiAuthHeaders() }).then(r => r.json()).catch(() => []),
+    fetch(API_BASE + "/posts").then(r => r.json()).catch(() => ({ posts: [] })),
+  ]);
+  (Array.isArray(scans) ? scans : []).forEach(s => {
+    items.push({ type: "scan", icon: "📷", who: s.username, text: s.name, code: s.code, time: s.time, kind: "扫码" });
   });
-  (getPosts() || []).slice(0, 30).forEach(p => {
+  (postsData.posts || []).slice(0, 30).forEach(p => {
     items.push({ type: "post", icon: p.type === "topic" ? "💬" : "📝", who: p.nickname, text: p.content, time: p.time, kind: p.type === "topic" ? "话题" : "留言" });
   });
-  items.sort((a, b) => new Date(b.time) - new Date(a.time));
+  const parseT = (t) => new Date(String(t || "").replace(" ", "T"));
+  items.sort((a, b) => parseT(b.time) - parseT(a.time));
   const list = items.slice(0, 6);
   if (!list.length) {
     return `<p class="muted small">暂无活跃记录，去扫码或参与社区讨论吧～</p>`;
@@ -833,8 +947,15 @@ function renderKnowledgeBody(content) {
 const POST_KEY = "agri_posts";
 let communityTab = "board";
 
-function getPosts() {
-  try { return JSON.parse(localStorage.getItem(POST_KEY)) || []; } catch (e) { return []; }
+async function getPosts() {
+  // 优先从数据库读取；后端不可用时回退 localStorage
+  try {
+    const res = await fetch(API_BASE + "/posts");
+    const data = await res.json();
+    return (data && Array.isArray(data.posts)) ? data.posts : [];
+  } catch (e) {
+    try { return JSON.parse(localStorage.getItem(POST_KEY)) || []; } catch (e2) { return []; }
+  }
 }
 function savePosts(posts) {
   localStorage.setItem(POST_KEY, JSON.stringify(posts));
@@ -850,20 +971,14 @@ function renderCommunity() {
     });
   });
 
-  $("#postSubmitBtn").addEventListener("click", () => {
+  $("#postSubmitBtn").addEventListener("click", async () => {
     const content = $("#postInput").value.trim();
     if (!content) { alert("请先输入内容"); return; }
-    const posts = getPosts();
-    posts.unshift({
-      id: Date.now(),
-      type: communityTab,
-      nickname: currentUser.nickname || currentUser.username,
-      role: currentUser.role || "普通用户",
-      time: new Date().toLocaleString(),
-      content,
-      likes: 0,
-    });
-    savePosts(posts);
+    await fetch(API_BASE + "/posts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...apiAuthHeaders() },
+      body: JSON.stringify({ content, type: communityTab }),
+    }).catch(() => {});
     $("#postInput").value = "";
     drawPosts();
   });
@@ -871,13 +986,14 @@ function renderCommunity() {
   drawPosts();
 }
 
-function drawPosts() {
-  const posts = getPosts().filter(p => p.type === communityTab);
+async function drawPosts() {
+  const all = await getPosts();
+  const posts = all.filter(p => p.type === communityTab);
   $("#communityList").innerHTML = posts.length
     ? posts.map(p => `
       <div class="post-item" data-id="${p.id}">
         <div class="post-head">
-          <span class="avatar">${esc(p.nickname.slice(0, 1))}</span>
+          <span class="avatar">${esc((p.nickname || "?").slice(0, 1))}</span>
           <div>
             <strong>${esc(p.nickname)}</strong>
             <span class="badge ${p.type === "topic" ? "tag-topic" : "tag-board"}" style="margin-left:6px">${p.type === "topic" ? "话题" : "留言"}</span>
@@ -900,10 +1016,12 @@ function drawPosts() {
     : `<p class="muted">暂无内容，快来发布第一条${communityTab === "topic" ? "话题" : "留言"}吧～</p>`;
 
   $$("#communityList [data-like]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const posts = getPosts();
-      const p = posts.find(x => x.id === Number(btn.dataset.like));
-      if (p) { p.likes = (p.likes || 0) + 1; savePosts(posts); drawPosts(); }
+    btn.addEventListener("click", async () => {
+      await fetch(API_BASE + "/posts/" + btn.dataset.like + "/like", {
+        method: "PATCH",
+        headers: apiAuthHeaders(),
+      }).catch(() => {});
+      drawPosts();
     });
   });
 
@@ -915,19 +1033,17 @@ function drawPosts() {
   });
 
   $$("#communityList [data-send]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const id = Number(btn.dataset.send);
+    btn.addEventListener("click", async () => {
+      const id = btn.dataset.send;
       const input = document.querySelector(`[data-replybox="${id}"] .reply-input`);
       const content = (input ? input.value : "").trim();
       if (!content) { alert("请先输入回复内容"); return; }
-      const posts = getPosts();
-      const p = posts.find(x => x.id === id);
-      if (p) {
-        p.replies = p.replies || [];
-        p.replies.push({ nickname: currentUser.nickname || currentUser.username, content, time: new Date().toLocaleString() });
-        savePosts(posts);
-        drawPosts();
-      }
+      await fetch(API_BASE + "/posts/" + id + "/reply", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...apiAuthHeaders() },
+        body: JSON.stringify({ content }),
+      }).catch(() => {});
+      drawPosts();
     });
   });
 }

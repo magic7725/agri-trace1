@@ -1,0 +1,12 @@
+{
+  "name": "agri-trace",
+  "version": "1.0.0",
+  "description": "农品鉴真溯源系统（本地 + SQLite 数据库）",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
