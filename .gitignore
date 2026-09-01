@@ -1,6 +1,9 @@
 # 默认忽略的文件
 /shelf/
 /workspace.xml
+# IntelliJ / WebStorm 工程文件
+*.iml
+modules.xml
 # 基于编辑器的 HTTP 客户端请求
 /httpRequests/
 
